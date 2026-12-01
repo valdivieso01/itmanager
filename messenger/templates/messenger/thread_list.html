@@ -1,57 +1,119 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}Mensajes{% endblock %}
+{% block title %}Mensajería Interna | IT Manager{% endblock %}
+
 {% block content %}
-<style>
-  .avatar  { width:50px; height:50px; float:left; margin-right:10px; }
-</style>
 <main role="main">
-  <div class="container">
-    <ol class="breadcrumb breadcrumb-right-arrow">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-        <li class="breadcrumb-item active" >Messages</li>
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item active">Mensajería Interna</li>
     </ol>
-    <div class="row mt-3">
-      <div class="col-md-12 mx-auto mb-5">
-        <div class="row">
-          <!-- Hilos de conversación -->
-	  {% if request.user.threads.all %}
-             <div class="col-md-4">
-             <!-- Recorremos los Threads y sólo mostramos los que tienen como mínimo 1 mensaje -->
-             {% for thread in request.user.threads.all %}
-                {% if thread.messages.all|length > 0 %}
-                  <div class="mb-3">
-                  <!-- Recorremos los miembros del hilo menos el propio request.user -->
-                   {% for user in thread.users.all %}
-                     {% if user != request.user %}
-                     <!-- Mostramos el avatar del miembro -->
-                     {% if user.profile.avatar %}
-                        <img src="{{user.profile.avatar.url}}" class="avatar">
-                     {% else %}
-                        <img src="{% static 'registration/img/no-avatar.jpg' %}" class="avatar">
-                     {% endif %}
-                     <!-- Mostramos la información del miembro -->
-                     <div>
-                        <a href="{% url 'messenger:detail' thread.pk %}">{{user}}</a><br>
-                        <small><i>{{thread.messages.last.created|timesince}} ago</i></small>
-                     </div>
-                     {% endif %}
-                   {% endfor %}
-		   </div>
-                {% else %}
-                   <!-- Hilos de conversación -->
-                   <div class="col-md-8">
-                      <p><i>There are no open threads, start one from section profiles.</i></p>
-                   </div>
-                {% endif %}
-             {% endfor %}
+
+    <div class="card shadow-sm border-0 chat-shell">
+        <div class="row no-gutters h-100">
+            <!-- Left Sidebar: Conversations -->
+            <div class="col-md-4 col-lg-3 chat-sidebar d-flex flex-column">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 font-weight-bold text-dark"><i class="fas fa-comments text-primary mr-2"></i>Conversaciones</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#newChatModal" title="Iniciar nueva conversación">
+                        <i class="fas fa-plus mr-1"></i>Nuevo
+                    </button>
+                </div>
+                <div class="p-2 border-bottom">
+                    <input type="text" id="chatFilterInput" class="form-control form-control-sm" placeholder="Filtrar conversaciones...">
+                </div>
+                <div class="chat-thread-list flex-grow-1" style="overflow-y: auto;">
+                    {% for item in sidebar_threads %}
+                        <a href="{% url 'messenger:detail' item.thread.pk %}" class="chat-thread-item d-flex align-items-center p-3 border-bottom text-decoration-none" data-name="{{ item.other.get_full_name|default:item.other.username|lower }}">
+                            {% if item.other.profile.avatar %}
+                                <img src="{{ item.other.profile.avatar.url }}" width="42" height="42" class="rounded-circle mr-3" style="object-fit: cover; flex-shrink: 0;" alt="{{ item.other.username }}">
+                            {% else %}
+                                <img src="{% static 'registration/img/no-avatar.jpg' %}" width="42" height="42" class="rounded-circle mr-3" style="object-fit: cover; flex-shrink: 0;" alt="{{ item.other.username }}">
+                            {% endif %}
+                            <div class="flex-grow-1 title-cut">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="font-weight-bold text-dark small title-cut">{{ item.other.get_full_name|default:item.other.username }}</span>
+                                    <small class="text-muted ml-2 text-nowrap" style="font-size: 0.7rem;">{{ item.last_message.created|timesince }}</small>
+                                </div>
+                                <div class="text-muted small title-cut" style="font-size: 0.78rem;">
+                                    {% if item.last_message.user == request.user %}Tú: {% endif %}{{ item.last_message.content|truncatechars:42 }}
+                                </div>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            <i class="far fa-comment-dots fa-2x mb-2 d-block text-secondary"></i>
+                            Aún no tienes conversaciones activas.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Empty State -->
+            <div class="col-md-8 col-lg-9 d-none d-md-flex flex-column align-items-center justify-content-center p-5 text-center chat-empty-pane">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 68px; height: 68px; background-color: #eff6ff; color: #2563eb; font-size: 28px;">
+                    <i class="fas fa-comments"></i>
+                </span>
+                <h5 class="font-weight-bold text-dark mb-2">Mensajería Interna del Equipo TI</h5>
+                <p class="text-muted small mb-4" style="max-width: 380px;">
+                    Selecciona una conversación de la izquierda o inicia un chat directo con cualquier integrante del equipo.
+                </p>
+                <button type="button" class="btn btn-primary btn-sm px-4" data-toggle="modal" data-target="#newChatModal">
+                    <i class="fas fa-paper-plane mr-2"></i>Iniciar Nuevo Chat
+                </button>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- New Chat Modal -->
+  <div class="modal fade" id="newChatModal" tabindex="-1" role="dialog" aria-labelledby="newChatLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header py-3">
+          <h6 class="modal-title font-weight-bold text-dark" id="newChatLabel"><i class="fas fa-user-plus text-primary mr-2"></i>Iniciar Nueva Conversación</h6>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="modal-body p-0" style="max-height: 55vh; overflow-y: auto;">
+          <div class="list-group list-group-flush">
+            {% for member in team_users %}
+              <a href="{% url 'messenger:start' member.username %}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3">
+                <div class="d-flex align-items-center title-cut">
+                  {% if member.profile.avatar %}
+                    <img src="{{ member.profile.avatar.url }}" width="38" height="38" class="rounded-circle mr-3" style="object-fit: cover;" alt="{{ member.username }}">
+                  {% else %}
+                    <img src="{% static 'registration/img/no-avatar.jpg' %}" width="38" height="38" class="rounded-circle mr-3" style="object-fit: cover;" alt="{{ member.username }}">
+                  {% endif %}
+                  <div class="title-cut">
+                    <div class="font-weight-bold text-dark small">{{ member.get_full_name|default:member.username }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">@{{ member.username }}{% if member.is_superuser %} · Administrador{% endif %}</div>
+                  </div>
+                </div>
+                <span class="btn btn-sm btn-outline-primary"><i class="fas fa-comment-dots mr-1"></i>Chatear</span>
+              </a>
+            {% empty %}
+              <div class="p-4 text-center text-muted small">No hay otros usuarios registrados en el sistema.</div>
+            {% endfor %}
           </div>
-          {% else %}
-               <div class="col-md-12 text-center">Messages Empty, please go to profiles and sends messages to other users for start new threads</div>
-          {% endif %}
         </div>
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var filter = document.getElementById('chatFilterInput');
+      if (filter) {
+        filter.addEventListener('input', function () {
+          var q = this.value.trim().toLowerCase();
+          document.querySelectorAll('.chat-thread-item').forEach(function (el) {
+            var name = el.getAttribute('data-name') || '';
+            el.style.display = name.indexOf(q) !== -1 ? '' : 'none';
+          });
+        });
+      }
+    })();
+  </script>
 </main>
 {% endblock %}

@@ -1297,6 +1297,119 @@ html.dark-mode .table-bordered th {
     border-color: #334155;
 }
 
+/* ==========================================================================
+   Modern Internal Messenger (Split Chat UI)
+   ========================================================================== */
+
+.chat-shell {
+    height: calc(100vh - 185px);
+    min-height: 480px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.chat-sidebar {
+    border-right: 1px solid #e2e8f0;
+    height: 100%;
+    background-color: #ffffff;
+}
+
+.chat-thread-item {
+    transition: background-color 0.15s ease;
+    color: inherit;
+}
+
+.chat-thread-item:hover {
+    background-color: #f8fafc;
+}
+
+.chat-thread-item.active {
+    background-color: #eff6ff;
+    border-left: 3px solid #2563eb;
+}
+
+.chat-messages {
+    overflow-y: auto;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-row {
+    display: flex;
+    width: 100%;
+}
+
+.chat-row.mine {
+    justify-content: flex-end;
+}
+
+.chat-row.other {
+    justify-content: flex-start;
+}
+
+.chat-bubble {
+    max-width: 72%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    font-size: 0.9rem;
+}
+
+.chat-row.mine .chat-bubble {
+    background-color: #2563eb;
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-row.other .chat-bubble {
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-meta {
+    font-size: 0.68rem;
+    margin-top: 4px;
+    text-align: right;
+    opacity: 0.75;
+}
+
+.chat-header,
+.chat-composer {
+    background-color: #ffffff;
+}
+
+html.dark-mode .chat-sidebar,
+html.dark-mode .chat-header,
+html.dark-mode .chat-composer,
+html.dark-mode .chat-empty-pane {
+    background-color: #0f172a;
+    border-color: #1e293b !important;
+}
+
+html.dark-mode .chat-messages {
+    background-color: #0b1120;
+}
+
+html.dark-mode .chat-thread-item:hover {
+    background-color: #1e293b;
+}
+
+html.dark-mode .chat-thread-item.active {
+    background-color: rgba(37, 99, 235, 0.18);
+}
+
+html.dark-mode .chat-row.other .chat-bubble {
+    background-color: #1e293b;
+    color: #f1f5f9;
+    border-color: #334155;
+}
+
 /* Print Stylesheet for Survey PDF Reports */
 @media print {
     .no-print,
