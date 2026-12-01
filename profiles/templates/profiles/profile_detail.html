@@ -1,41 +1,65 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}{{profile.user}}{% endblock %}
+{% block title %}{{ profile.user.get_full_name|default:profile.user.username }} | Perfil{% endblock %}
+
 {% block content %}
-<style>.errorlist{color:red;} label{display:none}</style>
 <main role="main">
-  <div class="container">
-      <ol class="breadcrumb breadcrumb-right-arrow">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'profiles:list' %}">Profiles</a></li>
-          <li class="breadcrumb-item active">{{profile.user}}</li>
-      </ol>
-      <div class="row mt-3">
-          <div class="col-md-9 mx-auto mb-5">
-                  <div class="row">
-                      <div class="col-md-2 col-lg-3 text-center">
-                        {% if profile.avatar %}
-                          <img src="{{profile.avatar.url}}" class="img-fluid">
-                        {% else %}
-                          <img src="{% static 'registration/img/no-avatar.jpg' %}" class="img-fluid">
-                        {% endif %}
-                      </div>
-                      <div class="col-md-10 col-lg-9">
-                          <h3 class="mt-3">{{profile.user}}</h3>
-                          <p class="mt-3">Email</p>
-                          <input type="email" name="email" value="{{profile.user.email}}" class="form-control mt-3" readonly>
-                          <p class="mt-3">Birthday</p>
-                          <input type="text" value="{{profile.birthday}}" class="form-control mt-3" readonly>
-                          <p class="mt-3">Job</p>
-                          <input type="text" name="job" value="{{profile.job}}" class="form-control mt-3" readonly>
-                          {% if request.user != profile.user %}
-                          <a href="{% url 'messenger:start' profile.user.username %}" class="btn btn-primary btn-sm btn-block mt-3">Send Message</a>
-                          {% endif %}
-                      </div>
-                  </div>
-              </form>
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'profiles:list' %}">Perfiles</a></li>
+        <li class="breadcrumb-item active">{{ profile.user.get_full_name|default:profile.user.username }}</li>
+    </ol>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 p-4">
+          <div class="row align-items-center">
+            <div class="col-md-4 text-center mb-4 mb-md-0">
+              {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" width="140" height="140" class="rounded-circle shadow-sm mb-3" style="object-fit: cover; border: 4px solid #2563eb;" alt="{{ profile.user.username }}">
+              {% else %}
+                <img src="{% static 'registration/img/no-avatar.jpg' %}" width="140" height="140" class="rounded-circle shadow-sm mb-3" style="object-fit: cover; border: 4px solid #e2e8f0;" alt="{{ profile.user.username }}">
+              {% endif %}
+              <h5 class="font-weight-bold text-dark mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h5>
+              <div class="small text-muted mb-2">@{{ profile.user.username }}</div>
+              <span class="badge badge-pill kpi-badge">
+                {% if profile.user.is_superuser %}Administrador{% else %}Operador TI{% endif %}
+              </span>
+            </div>
+
+            <div class="col-md-8">
+              <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3">Información del Integrante</h6>
+              <div class="form-group mb-3">
+                <label class="small font-weight-bold text-muted mb-1">Correo electrónico</label>
+                <input type="text" value="{{ profile.user.email|default:'Sin correo registrado' }}" class="form-control" readonly>
+              </div>
+              <div class="form-group mb-3">
+                <label class="small font-weight-bold text-muted mb-1">Cargo / Puesto</label>
+                <input type="text" value="{{ profile.job|default:'No especificado' }}" class="form-control" readonly>
+              </div>
+              <div class="form-group mb-4">
+                <label class="small font-weight-bold text-muted mb-1">Fecha de nacimiento</label>
+                <input type="text" value="{% if profile.birthday %}{{ profile.birthday|date:'d/m/Y' }}{% else %}No especificada{% endif %}" class="form-control" readonly>
+              </div>
+
+              <div class="d-flex flex-wrap">
+                {% if request.user != profile.user %}
+                  <a href="{% url 'messenger:start' profile.user.username %}" class="btn btn-primary mr-2">
+                    <i class="fas fa-comment-dots mr-1"></i> Enviar Mensaje
+                  </a>
+                {% else %}
+                  <a href="{% url 'profile' %}" class="btn btn-primary mr-2">
+                    <i class="fas fa-edit mr-1"></i> Editar Mi Perfil
+                  </a>
+                {% endif %}
+                <a href="{% url 'profiles:list' %}" class="btn btn-outline-secondary">Volver</a>
+              </div>
+            </div>
           </div>
+        </div>
       </div>
+    </div>
   </div>
 </main>
 {% endblock %}

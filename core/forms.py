@@ -28,9 +28,9 @@ class GroupForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SetForm(forms.ModelForm):
@@ -58,9 +58,9 @@ class SetForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class KeyForm(forms.ModelForm):
@@ -134,9 +134,9 @@ class GuideForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class BackupForm(forms.ModelForm):
@@ -165,8 +165,8 @@ class BackupForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SurveyForm(forms.ModelForm):
@@ -194,8 +194,8 @@ class SurveyForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SurveyUserForm(forms.ModelForm):
@@ -223,8 +223,8 @@ class SurveyUserForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SurveyWorkStationForm(forms.ModelForm):
@@ -252,8 +252,8 @@ class SurveyWorkStationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SurveyServerForm(forms.ModelForm):
@@ -281,8 +281,8 @@ class SurveyServerForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class SurveyDeviceForm(forms.ModelForm):
@@ -310,8 +310,8 @@ class SurveyDeviceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
-        self.helper.add_input(Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+        self.helper.add_input(Submit('submit', 'Guardar'))
+        self.helper.add_input(Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 

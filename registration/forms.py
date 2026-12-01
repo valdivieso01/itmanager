@@ -74,9 +74,9 @@ class NoteForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_id = 'note-form'
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 class GuideForm(forms.ModelForm):
@@ -106,9 +106,9 @@ class GuideForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_id = 'guide-form'
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))
 
 
 
