@@ -1,8 +1,10 @@
 """
-Django Storage backend for Vercel Blob (zero external dependencies).
+Django Storage backend for Vercel Blob with Private Store support (zero external dependencies).
 
 Automatically activates when BLOB_READ_WRITE_TOKEN is set in the environment
-(provisioned in 1 click via Vercel Dashboard -> Storage -> Create Blob Store).
+(provisioned via Vercel Dashboard -> Storage -> Create Blob Store -> Private).
+All files are served through an authenticated Django route (/blob-media/...)
+that verifies login and user/group ownership before streaming from Vercel Blob.
 Falls back cleanly to local filesystem storage in development.
 """
 
@@ -16,6 +18,7 @@ import urllib.request
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
+from django.http import Http404, HttpResponse
 from django.utils.deconstruct import deconstructible
 
 
@@ -27,6 +30,12 @@ def _get_blob_token():
     return os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
 
 
+def _get_blob_access():
+    # Default to 'private' for IT Manager security (supports 'public' if explicitly set)
+    val = os.environ.get("BLOB_ACCESS", "private").strip().lower()
+    return "public" if val == "public" else "private"
+
+
 def _extract_store_id(token):
     # Standard Vercel Blob token format: vercel_blob_rw_<storeId>_<randomSecret>
     parts = token.split("_")
@@ -35,9 +44,21 @@ def _extract_store_id(token):
     return ""
 
 
+def _build_remote_blob_url(clean_name, token=None):
+    token = token or _get_blob_token()
+    base = os.environ.get("BLOB_BASE_URL", "").rstrip("/")
+    if not base:
+        store_id = _extract_store_id(token)
+        access = _get_blob_access()
+        if store_id:
+            base = f"https://{store_id}.{access}.blob.vercel-storage.com"
+    encoded_path = urllib.parse.quote(clean_name, safe="/")
+    return f"{base}/{encoded_path}" if base else f"/{encoded_path}"
+
+
 @deconstructible
 class VercelBlobStorage(Storage):
-    """Persistent cloud storage backend using the Vercel Blob HTTP API."""
+    """Persistent private cloud storage backend using the Vercel Blob HTTP API."""
 
     def __init__(self, prefix="", token=None):
         self.prefix = prefix.strip("/")
@@ -47,22 +68,14 @@ class VercelBlobStorage(Storage):
     def token(self):
         return self._explicit_token or _get_blob_token()
 
-    @property
-    def store_id(self):
-        return _extract_store_id(self.token)
-
     def _clean_name(self, name):
         clean = str(name).replace("\\", "/").lstrip("/")
         if self.prefix and not clean.startswith(self.prefix + "/"):
             clean = f"{self.prefix}/{clean}"
         return clean
 
-    def _blob_url(self, clean_name):
-        base = os.environ.get("BLOB_BASE_URL", "").rstrip("/")
-        if not base and self.store_id:
-            base = f"https://{self.store_id}.public.blob.vercel-storage.com"
-        encoded_path = urllib.parse.quote(clean_name, safe="/")
-        return f"{base}/{encoded_path}" if base else f"/{encoded_path}"
+    def _remote_url(self, clean_name):
+        return _build_remote_blob_url(clean_name, self.token)
 
     def _save(self, name, content):
         clean_name = self._clean_name(name)
@@ -77,6 +90,7 @@ class VercelBlobStorage(Storage):
 
         content_type, _ = mimetypes.guess_type(clean_name)
         content_type = content_type or "application/octet-stream"
+        access = _get_blob_access()
 
         encoded_path = urllib.parse.quote(clean_name, safe="/")
         upload_url = f"{BLOB_API_BASE}/{encoded_path}"
@@ -89,6 +103,7 @@ class VercelBlobStorage(Storage):
                 "Authorization": f"Bearer {self.token}",
                 "x-api-version": BLOB_API_VERSION,
                 "x-content-type": content_type,
+                "x-vercel-blob-access": access,
                 "x-add-random-suffix": "0",
                 "x-allow-overwrite": "1",
                 "x-cache-control-max-age": "3600",
@@ -97,22 +112,26 @@ class VercelBlobStorage(Storage):
         with urllib.request.urlopen(req, timeout=30) as resp:
             resp.read()
 
-        # Return relative name (without duplicating prefix if already handled)
         if self.prefix and clean_name.startswith(self.prefix + "/"):
             return clean_name[len(self.prefix) + 1:]
         return clean_name
 
     def _open(self, name, mode="rb"):
-        url = self.url(name)
-        req = urllib.request.Request(url, method="GET")
+        clean_name = self._clean_name(name)
+        remote_url = self._remote_url(clean_name)
+        headers = {}
+        if _get_blob_access() == "private":
+            headers["Authorization"] = f"Bearer {self.token}"
+        req = urllib.request.Request(remote_url, method="GET", headers=headers)
         with urllib.request.urlopen(req, timeout=30) as resp:
             return ContentFile(resp.read(), name=name)
 
     def delete(self, name):
         if not name or not self.token:
             return
-        url = self.url(name)
-        payload = json.dumps({"urls": [url]}).encode("utf-8")
+        clean_name = self._clean_name(name)
+        remote_url = self._remote_url(clean_name)
+        payload = json.dumps({"urls": [remote_url]}).encode("utf-8")
         req = urllib.request.Request(
             f"{BLOB_API_BASE}/delete",
             data=payload,
@@ -130,7 +149,6 @@ class VercelBlobStorage(Storage):
             pass
 
     def exists(self, name):
-        # Allow overwriting deterministically without extra HEAD latency
         return False
 
     def url(self, name):
@@ -138,15 +156,68 @@ class VercelBlobStorage(Storage):
             return ""
         if str(name).startswith(("http://", "https://")):
             return str(name)
-        return self._blob_url(self._clean_name(name))
+        clean_name = self._clean_name(name)
+        if _get_blob_access() == "private":
+            encoded = urllib.parse.quote(clean_name, safe="/")
+            return f"/blob-media/{encoded}"
+        return self._remote_url(clean_name)
 
     def size(self, name):
         try:
-            req = urllib.request.Request(self.url(name), method="HEAD")
+            clean_name = self._clean_name(name)
+            headers = {}
+            if _get_blob_access() == "private":
+                headers["Authorization"] = f"Bearer {self.token}"
+            req = urllib.request.Request(self._remote_url(clean_name), method="HEAD", headers=headers)
             with urllib.request.urlopen(req, timeout=10) as resp:
                 return int(resp.headers.get("Content-Length", 0))
         except Exception:
             return 0
+
+
+def serve_private_blob(request, path):
+    """Authenticated proxy view that enforces user/group permissions before streaming a private Vercel Blob."""
+    token = _get_blob_token()
+    if not token or not request.user.is_authenticated:
+        raise Http404()
+
+    clean_path = path.replace("\\", "/").lstrip("/")
+    if ".." in clean_path.split("/"):
+        raise Http404()
+
+    # Enforce per-user and per-group access control
+    parts = clean_path.split("/")
+    if parts[0] == "user-private" and len(parts) >= 2:
+        if not request.user.is_superuser and request.user.username != parts[1]:
+            raise Http404()
+    elif parts[0] == "group-private" and len(parts) >= 2:
+        from core.models import Group
+        if not request.user.is_superuser:
+            try:
+                group_pk = int(parts[1])
+            except ValueError:
+                raise Http404()
+            if not Group.objects.filter(pk=group_pk, members=request.user).exists():
+                raise Http404()
+
+    remote_url = _build_remote_blob_url(clean_path, token)
+    req = urllib.request.Request(
+        remote_url,
+        method="GET",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read()
+            content_type = resp.headers.get("Content-Type") or mimetypes.guess_type(clean_path)[0] or "application/octet-stream"
+    except urllib.error.HTTPError:
+        raise Http404()
+    except Exception:
+        raise Http404()
+
+    response = HttpResponse(body, content_type=content_type)
+    response["Cache-Control"] = "private, max-age=3600"
+    return response
 
 
 def get_private_storage(subdir, base_url):

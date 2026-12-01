@@ -14,6 +14,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth.decorators import login_required
 from django.urls import path, include, re_path
 from profiles.urls import profiles_patterns
 from django.conf import settings
@@ -21,6 +22,7 @@ from messenger.urls import messenger_patterns
 from django.views.generic import RedirectView
 from django.http import HttpResponse, FileResponse
 from django.conf import settings as dj_settings
+from tesis.blob_storage import serve_private_blob
 import os
 
 
@@ -56,6 +58,7 @@ urlpatterns = [
     re_path(r'^favicon\.ico$', favicon),
     re_path(r'^favicon\.png$', favicon_png),
     re_path(r'^apple-touch-icon\.png$', favicon_png),
+    path('blob-media/<path:path>', login_required(serve_private_blob), name='serve_private_blob'),
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     #paths de apps
