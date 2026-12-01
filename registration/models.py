@@ -10,18 +10,15 @@ from django.db.models.signals import post_save
 from django.contrib.auth.models import User
 from django.utils.timezone import now
 from django.conf import settings
-from private_storage.storage.files import PrivateFileSystemStorage
 from simple_history.models import HistoricalRecords
 from django.template.defaultfilters import slugify
 from encrypted_model_fields.fields import EncryptedCharField
 from ckeditor_uploader.fields import RichTextUploadingField
 from private_storage.fields import PrivateFileField
+from tesis.blob_storage import get_private_storage
 
 
-storage1 = PrivateFileSystemStorage(
-    location=os.path.join(getattr(settings, 'PRIVATE_STORAGE_ROOT', os.path.join(settings.BASE_DIR, 'media')), 'user-private'),
-    base_url='/user-private/'
-)
+storage1 = get_private_storage('user-private', '/user-private/')
 
 
 KEY_CATEGORY_CHOICES = [
