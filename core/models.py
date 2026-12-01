@@ -358,3 +358,94 @@ class SurveyDevice(CommonInfo):
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         super(SurveyDevice, self).save(*args, **kwargs)
+
+
+EXPIRATION_CATEGORY_CHOICES = [
+    ('domain', 'Dominio'),
+    ('ssl', 'Certificado SSL'),
+    ('license', 'Licencia de Software'),
+    ('warranty', 'Garantía de Hardware'),
+    ('isp', 'Servicio / ISP'),
+    ('contract', 'Contrato / Soporte'),
+    ('other', 'Otro'),
+]
+
+
+class Expiration(CommonInfo):
+    title = models.CharField(verbose_name="Título", max_length=100)
+    category = models.CharField(verbose_name="Categoría", max_length=20, choices=EXPIRATION_CATEGORY_CHOICES, default='license')
+    provider = models.CharField(verbose_name="Proveedor", max_length=100, blank=True, null=True)
+    due_date = models.DateField(verbose_name="Fecha de vencimiento")
+    group = models.ForeignKey(Group, verbose_name="Grupo", on_delete=models.SET_NULL, blank=True, null=True)
+    cost = models.CharField(verbose_name="Costo estimado", max_length=50, blank=True, null=True)
+    auto_renew = models.BooleanField(verbose_name="Renovación automática", default=False)
+    notes = models.TextField(verbose_name="Notas", blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Vencimiento"
+        verbose_name_plural = "Vencimientos"
+        ordering = ['due_date']
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def days_remaining(self):
+        return (self.due_date - now().date()).days
+
+    @property
+    def status_code(self):
+        days = self.days_remaining
+        if days < 0:
+            return 'expired'
+        if days <= 30:
+            return 'warning'
+        return 'ok'
+
+
+INCIDENT_CATEGORY_CHOICES = [
+    ('incident', 'Incidente / Falla'),
+    ('maintenance', 'Mantenimiento'),
+    ('change', 'Cambio / Mejora'),
+    ('support', 'Soporte Técnico'),
+]
+
+INCIDENT_PRIORITY_CHOICES = [
+    ('critical', 'Crítica'),
+    ('high', 'Alta'),
+    ('medium', 'Media'),
+    ('low', 'Baja'),
+]
+
+INCIDENT_STATUS_CHOICES = [
+    ('open', 'Abierto'),
+    ('in_progress', 'En progreso'),
+    ('resolved', 'Resuelto'),
+]
+
+
+class Incident(CommonInfo):
+    title = models.CharField(verbose_name="Título", max_length=120)
+    group = models.ForeignKey(Group, verbose_name="Grupo / Cliente", on_delete=models.SET_NULL, blank=True, null=True)
+    category = models.CharField(verbose_name="Tipo", max_length=20, choices=INCIDENT_CATEGORY_CHOICES, default='incident')
+    priority = models.CharField(verbose_name="Prioridad", max_length=20, choices=INCIDENT_PRIORITY_CHOICES, default='medium')
+    status = models.CharField(verbose_name="Estado", max_length=20, choices=INCIDENT_STATUS_CHOICES, default='open')
+    assigned_to = models.ForeignKey(User, verbose_name="Asignado a", related_name="assigned_incidents", on_delete=models.SET_NULL, blank=True, null=True)
+    description = models.TextField(verbose_name="Descripción del problema / tarea")
+    resolution = models.TextField(verbose_name="Resolución / Acciones tomadas", blank=True, null=True)
+    resolved_at = models.DateTimeField(verbose_name="Fecha de resolución", blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Incidente"
+        verbose_name_plural = "Incidentes"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if self.status == 'resolved' and not self.resolved_at:
+            self.resolved_at = now()
+        elif self.status != 'resolved':
+            self.resolved_at = None
+        super(Incident, self).save(*args, **kwargs)

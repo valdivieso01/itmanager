@@ -1,0 +1,163 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Vencimientos y Renovaciones | IT Manager{% endblock %}
+
+{% block content %}
+<main role="main">
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item active">Vencimientos & Renovaciones</li>
+    </ol>
+
+    {% if 'created' in request.GET %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Vencimiento registrado exitosamente.
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% elif 'edited' in request.GET %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Vencimiento actualizado exitosamente.
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% elif 'deleted' in request.GET %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Vencimiento eliminado exitosamente.
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% endif %}
+
+    <!-- Summary Counters -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <a href="?status=expired" class="card shadow-sm border-0 p-3 text-decoration-none d-block" style="border-left: 4px solid #dc2626 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small font-weight-bold text-uppercase">Vencidos</div>
+                        <h3 class="font-weight-bold text-danger mb-0">{{ count_expired }}</h3>
+                    </div>
+                    <i class="fas fa-exclamation-circle fa-2x text-danger" style="opacity: 0.25;"></i>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 mb-3 mb-md-0">
+            <a href="?status=warning" class="card shadow-sm border-0 p-3 text-decoration-none d-block" style="border-left: 4px solid #d97706 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small font-weight-bold text-uppercase">Vencen en ≤ 30 días</div>
+                        <h3 class="font-weight-bold text-warning mb-0">{{ count_warning }}</h3>
+                    </div>
+                    <i class="fas fa-clock fa-2x text-warning" style="opacity: 0.3;"></i>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="?status=ok" class="card shadow-sm border-0 p-3 text-decoration-none d-block" style="border-left: 4px solid #16a34a !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small font-weight-bold text-uppercase">Vigentes</div>
+                        <h3 class="font-weight-bold text-success mb-0">{{ count_ok }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x text-success" style="opacity: 0.25;"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Action Bar -->
+    <div class="row justify-content-between align-items-center mb-3">
+        <div class="col-md-7 col-lg-6 mb-2 mb-md-0">
+            <form method="GET" action="">
+                <div class="input-group shadow-sm">
+                    <input class="form-control" type="text" placeholder="Buscar dominio, licencia, proveedor..." name="q" value="{{ request.GET.q }}">
+                    {% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-search mr-1"></i> Buscar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-auto text-md-right">
+            <a href="{% url 'expiration_create' %}" class="btn btn-primary shadow-sm">
+                <i class="fas fa-plus mr-1"></i> Nuevo Vencimiento
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="mb-4 d-flex flex-wrap">
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if not request.GET.status %}btn-primary{% else %}btn-outline-secondary{% endif %}">Todos</a>
+        <a href="?status=expired{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.status == 'expired' %}btn-danger{% else %}btn-outline-secondary{% endif %}">Vencidos</a>
+        <a href="?status=warning{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.status == 'warning' %}btn-warning{% else %}btn-outline-secondary{% endif %}">Por vencer</a>
+        <a href="?status=ok{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.status == 'ok' %}btn-success{% else %}btn-outline-secondary{% endif %}">Vigentes</a>
+    </div>
+
+    <!-- List -->
+    <div class="row">
+        <div class="col-12">
+            {% for item in expirations %}
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body py-3">
+                        <div class="row align-items-center">
+                            <div class="col d-flex align-items-center title-cut">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle mr-3" style="width: 42px; height: 42px; background-color: #eff6ff; color: #2563eb; flex-shrink: 0;">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                <div class="title-cut">
+                                    <h6 class="mb-0 font-weight-bold text-dark">
+                                        {{ item.title }}
+                                        <span class="badge badge-pill kpi-badge ml-2" style="font-size: 0.7rem;">{{ item.get_category_display }}</span>
+                                        {% if item.auto_renew %}
+                                            <span class="badge badge-pill badge-light border ml-1" style="font-size: 0.68rem;" title="Renovación automática"><i class="fas fa-sync-alt text-primary mr-1"></i>Auto</span>
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">
+                                        Vence: <strong>{{ item.due_date|date:"d/m/Y" }}</strong>
+                                        {% if item.provider %} · {{ item.provider }}{% endif %}
+                                        {% if item.group %} · Grupo: {{ item.group.name }}{% endif %}
+                                        {% if item.cost %} · {{ item.cost }}{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-auto d-flex align-items-center mt-2 mt-md-0">
+                                {% if item.status_code == 'expired' %}
+                                    <span class="badge badge-danger badge-pill px-3 py-2 mr-3">Vencido ({{ item.days_remaining }}d)</span>
+                                {% elif item.status_code == 'warning' %}
+                                    <span class="badge badge-warning badge-pill px-3 py-2 mr-3">En {{ item.days_remaining }} día{{ item.days_remaining|pluralize:"s" }}</span>
+                                {% else %}
+                                    <span class="badge badge-success badge-pill px-3 py-2 mr-3">{{ item.days_remaining }} días</span>
+                                {% endif %}
+                                <a href="{% url 'expiration_update' item.pk %}" class="btn btn-sm btn-outline-secondary mr-1" title="Editar">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                <a href="{% url 'expiration_delete' item.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% if item.notes %}
+                            <div class="mt-2 pt-2 border-top small text-muted">{{ item.notes }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="card p-5 text-center text-muted">
+                    <i class="fas fa-calendar-check fa-3x mb-3 text-secondary"></i>
+                    <h6 class="font-weight-bold">No hay vencimientos registrados</h6>
+                    <p class="small mb-3">Registra dominios, certificados SSL, licencias de software, garantías o contratos ISP para controlar sus renovaciones.</p>
+                    <div>
+                        <a href="{% url 'expiration_create' %}" class="btn btn-primary btn-sm px-3">
+                            <i class="fas fa-plus mr-1"></i> Registrar Primer Vencimiento
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <a id="floating-button" href="{% url 'expiration_create' %}" data-toggle="tooltip" data-placement="left" title="Nuevo Vencimiento" style="text-decoration: none;">
+        <span class="plus"><i class="fas fa-plus" style="font-size: 22px;"></i></span>
+    </a>
+  </div>
+</main>
+{% endblock %}

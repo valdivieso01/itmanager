@@ -9,7 +9,9 @@ from .views import HomePage, KeyCreate, KeyDetail, \
     GuideDelete, GuideUpdate, SurveyCreate, SurveyDetail, SurveyDelete, SurveyUpdate, SurveyUserCreate, \
     SurveyUserDelete, SurveyUserUpdate, SurveyUserList, SurveyWorkStationDelete, SurveyWorkStationUpdate, \
     SurveyWorkStationCreate, SurveyWorkStationList, SurveyServerCreate, SurveyServerList, SurveyServerDelete, \
-    SurveyServerUpdate, SurveyDeviceCreate, SurveyDeviceList, SurveyDeviceDelete, SurveyDeviceUpdate, MyStorageView2, search_qr_set, search_qr_key, search_qr_backup, search_qr_guide, search_qr_survey, global_search
+    SurveyServerUpdate, SurveyDeviceCreate, SurveyDeviceList, SurveyDeviceDelete, SurveyDeviceUpdate, MyStorageView2, search_qr_set, search_qr_key, search_qr_backup, search_qr_guide, search_qr_survey, global_search, \
+    ExpirationList, ExpirationCreate, ExpirationUpdate, ExpirationDelete, \
+    IncidentList, IncidentDetail, IncidentCreate, IncidentUpdate, IncidentDelete, incident_set_status
 
 urlpatterns = [
     # path private files
@@ -70,4 +72,16 @@ urlpatterns = [
     path('search_qr_backup/<int:pk>', search_qr_backup, name="search_qr_backup"),
     path('search_qr_guide/<int:pk>', search_qr_guide, name="search_qr_guide"),
     path('search_qr_survey/<int:pk>', search_qr_survey, name="search_qr_survey"),
+    # Vencimientos y Renovaciones
+    path('expirations/', login_required(ExpirationList.as_view()), name="expiration_list"),
+    path('expirations/create/', login_required(ExpirationCreate.as_view()), name="expiration_create"),
+    path('expirations/<int:pk>/edit/', login_required(ExpirationUpdate.as_view()), name="expiration_update"),
+    path('expirations/<int:pk>/delete/', login_required(ExpirationDelete.as_view()), name="expiration_delete"),
+    # Incidentes y Mantenimientos
+    path('incidents/', login_required(IncidentList.as_view()), name="incident_list"),
+    path('incidents/create/', login_required(IncidentCreate.as_view()), name="incident_create"),
+    path('incidents/<int:pk>/', login_required(IncidentDetail.as_view()), name="incident_detail"),
+    path('incidents/<int:pk>/edit/', login_required(IncidentUpdate.as_view()), name="incident_update"),
+    path('incidents/<int:pk>/delete/', login_required(IncidentDelete.as_view()), name="incident_delete"),
+    path('incidents/<int:pk>/status/<str:new_status>/', login_required(incident_set_status), name="incident_set_status"),
 ]
