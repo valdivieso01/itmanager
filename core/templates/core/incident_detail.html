@@ -1,0 +1,100 @@
+{% extends 'core/base.html' %}
+{% block title %}#{{ incident.pk }} {{ incident.title }} | Incidentes{% endblock %}
+
+{% block content %}
+<main role="main">
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'incident_list' %}">Incidentes & Mantenimientos</a></li>
+        <li class="breadcrumb-item active">#{{ incident.pk }}</li>
+    </ol>
+
+    {% if 'edited' in request.GET %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Incidente actualizado exitosamente.
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% endif %}
+
+    <!-- Header Card -->
+    <div class="card border-0 shadow-sm mb-4 p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+            <div class="d-flex align-items-center mb-3 mb-lg-0">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle mr-3" style="width: 48px; height: 48px; background-color: #eff6ff; color: #2563eb; font-size: 20px; flex-shrink: 0;">
+                    <i class="fas fa-tools"></i>
+                </span>
+                <div>
+                    <h3 class="font-weight-bold text-dark mb-1">#{{ incident.pk }} · {{ incident.title }}</h3>
+                    <div class="small text-muted">
+                        <span class="badge badge-pill kpi-badge mr-1">{{ incident.get_category_display }}</span>
+                        <span class="badge badge-pill {% if incident.priority == 'critical' %}badge-danger{% elif incident.priority == 'high' %}badge-warning{% elif incident.priority == 'medium' %}badge-primary{% else %}badge-secondary{% endif %} mr-1">Prioridad {{ incident.get_priority_display }}</span>
+                        <span class="badge badge-pill {% if incident.status == 'open' %}badge-danger{% elif incident.status == 'in_progress' %}badge-primary{% else %}badge-success{% endif %}">{{ incident.get_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap">
+                {% if incident.status != 'in_progress' %}
+                    <a href="{% url 'incident_set_status' incident.pk 'in_progress' %}" class="btn btn-outline-primary btn-sm mr-1 mb-1">
+                        <i class="fas fa-play mr-1"></i> En progreso
+                    </a>
+                {% endif %}
+                {% if incident.status != 'resolved' %}
+                    <a href="{% url 'incident_set_status' incident.pk 'resolved' %}" class="btn btn-success btn-sm mr-1 mb-1">
+                        <i class="fas fa-check mr-1"></i> Marcar Resuelto
+                    </a>
+                {% else %}
+                    <a href="{% url 'incident_set_status' incident.pk 'open' %}" class="btn btn-outline-secondary btn-sm mr-1 mb-1">
+                        <i class="fas fa-redo mr-1"></i> Reabrir
+                    </a>
+                {% endif %}
+                <a href="{% url 'incident_update' incident.pk %}" class="btn btn-primary btn-sm mr-1 mb-1">
+                    <i class="fas fa-edit mr-1"></i> Editar
+                </a>
+                <a href="{% url 'incident_delete' incident.pk %}" class="btn btn-outline-danger btn-sm mb-1">
+                    <i class="fas fa-trash"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-2"><strong><i class="fas fa-align-left text-primary mr-2"></i>Descripción del Problema / Tarea</strong></div>
+                <div class="card-body">
+                    <p class="mb-0" style="white-space: pre-wrap;">{{ incident.description }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header py-2"><strong><i class="fas fa-check-circle text-primary mr-2"></i>Resolución / Acciones Tomadas</strong></div>
+                <div class="card-body">
+                    {% if incident.resolution %}
+                        <p class="mb-0" style="white-space: pre-wrap;">{{ incident.resolution }}</p>
+                    {% else %}
+                        <span class="text-muted small">Sin notas de resolución registradas todavía.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2"><strong><i class="fas fa-info-circle text-primary mr-2"></i>Detalles y Trazabilidad</strong></div>
+                <div class="card-body small">
+                    <div class="mb-2"><strong>Grupo / Cliente:</strong> {{ incident.group.name|default:"General" }}</div>
+                    <div class="mb-2"><strong>Asignado a:</strong> {{ incident.assigned_to.username|default:"Sin asignar" }}</div>
+                    <div class="mb-2"><strong>Reportado por:</strong> {{ incident.created_by.username|default:"—" }}</div>
+                    <div class="mb-2"><strong>Fecha de creación:</strong> {{ incident.created_at|date:"d/m/Y H:i" }}</div>
+                    <div class="mb-2"><strong>Última actualización:</strong> {{ incident.last_modified_at|date:"d/m/Y H:i" }}</div>
+                    {% if incident.resolved_at %}
+                        <div class="mb-0 text-success"><strong>Resuelto el:</strong> {{ incident.resolved_at|date:"d/m/Y H:i" }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -4,9 +4,11 @@ from django.views.generic.base import TemplateView
 from django.contrib.auth.models import User
 from django.db.models import Q
 from private_storage.views import PrivateStorageView
-from .models import Group, Set, Key, Backup, Survey, Guide, storage2, SurveyUser, SurveyWorkStation, SurveyServer, SurveyDevice
-from .forms import GroupForm, SetForm, KeyForm, BackupForm, SurveyForm, GuideForm, SurveyUserForm, SurveyWorkStationForm, SurveyServerForm, SurveyDeviceForm
+from .models import Group, Set, Key, Backup, Survey, Guide, storage2, SurveyUser, SurveyWorkStation, SurveyServer, SurveyDevice, Expiration, Incident
+from .forms import GroupForm, SetForm, KeyForm, BackupForm, SurveyForm, GuideForm, SurveyUserForm, SurveyWorkStationForm, SurveyServerForm, SurveyDeviceForm, ExpirationForm, IncidentForm
 from django.urls import reverse, reverse_lazy
+from django.utils.timezone import now
+from datetime import timedelta
 from django.views.generic import ListView, DetailView, DeleteView, CreateView, UpdateView
 from django.contrib.auth.views import LoginView
 from registration.models import Key as PersonalKey, Guide as PersonalGuide, Note as PersonalNote
@@ -38,6 +40,14 @@ class HomePage(TemplateView):
             + SurveyWorkStation.objects.filter(survey__set__group__members=user).count()
             + SurveyDevice.objects.filter(survey__set__group__members=user).count()
         )
+        exp_qs = Expiration.objects.filter(Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)).distinct()
+        today = now().date()
+        context['kpi_expirations_total'] = exp_qs.count()
+        context['kpi_expirations_alert'] = exp_qs.filter(due_date__lte=today + timedelta(days=30)).count()
+
+        inc_qs = Incident.objects.filter(Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)).distinct()
+        context['kpi_incidents_open'] = inc_qs.exclude(status='resolved').count()
+        context['kpi_incidents_total'] = inc_qs.count()
 
         # Build recent activity feed across user's accessible resources
         recent = []
@@ -200,6 +210,24 @@ def global_search(request):
             'title': ws.name,
             'subtitle': f'Usuario: {ws.user or ws.windows_username or "—"} · {ws.survey.name}',
             'url': reverse('surveyworkstation_list', args=[ws.survey.set.group.slug, ws.survey.set.slug, ws.survey.slug]),
+        })
+
+    for exp in Expiration.objects.filter(Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)).filter(Q(title__icontains=q) | Q(provider__icontains=q) | Q(notes__icontains=q)).distinct()[:4]:
+        results.append({
+            'type': 'Vencimiento',
+            'icon': 'fas fa-calendar-alt',
+            'title': exp.title,
+            'subtitle': f'Vence: {exp.due_date.strftime("%d/%m/%Y")} · {exp.provider or exp.get_category_display()}',
+            'url': reverse('expiration_list'),
+        })
+
+    for inc in Incident.objects.filter(Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)).filter(Q(title__icontains=q) | Q(description__icontains=q)).distinct()[:4]:
+        results.append({
+            'type': 'Incidente',
+            'icon': 'fas fa-exclamation-triangle',
+            'title': inc.title,
+            'subtitle': f'{inc.get_status_display()} · Prioridad {inc.get_priority_display()}',
+            'url': reverse('incident_detail', args=[inc.pk]),
         })
 
     return JsonResponse({'results': results[:20]})
@@ -1233,3 +1261,227 @@ def search_qr_survey(request, pk):
         raise Http404("Object does not exist")
     return HttpResponseRedirect(url)
 
+
+
+# ==============================================================================
+# Vencimientos y Renovaciones (Expirations)
+# ==============================================================================
+
+class ExpirationList(ListView):
+    model = Expiration
+    template_name = 'core/expiration_list.html'
+    context_object_name = 'expirations'
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Expiration.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)
+        ).select_related('group').distinct().order_by('due_date')
+
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(Q(title__icontains=q) | Q(provider__icontains=q) | Q(notes__icontains=q))
+
+        status = self.request.GET.get('status', '').strip()
+        today = now().date()
+        if status == 'expired':
+            qs = qs.filter(due_date__lt=today)
+        elif status == 'warning':
+            qs = qs.filter(due_date__gte=today, due_date__lte=today + timedelta(days=30))
+        elif status == 'ok':
+            qs = qs.filter(due_date__gt=today + timedelta(days=30))
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        base_qs = Expiration.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)
+        ).distinct()
+        today = now().date()
+        context['count_expired'] = base_qs.filter(due_date__lt=today).count()
+        context['count_warning'] = base_qs.filter(due_date__gte=today, due_date__lte=today + timedelta(days=30)).count()
+        context['count_ok'] = base_qs.filter(due_date__gt=today + timedelta(days=30)).count()
+        return context
+
+
+class ExpirationCreate(CreateView):
+    model = Expiration
+    form_class = ExpirationForm
+    template_name = 'core/expiration_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        form.instance.last_modified_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('expiration_list') + '?created'
+
+
+class ExpirationUpdate(UpdateView):
+    model = Expiration
+    form_class = ExpirationForm
+    template_name = 'core/expiration_form.html'
+
+    def get_queryset(self):
+        user = self.request.user
+        return Expiration.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)
+        ).distinct()
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.last_modified_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('expiration_list') + '?edited'
+
+
+class ExpirationDelete(DeleteView):
+    model = Expiration
+    template_name = 'core/expiration_confirm_delete.html'
+
+    def get_queryset(self):
+        user = self.request.user
+        return Expiration.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(group__isnull=True)
+        ).distinct()
+
+    def get_success_url(self):
+        return reverse_lazy('expiration_list') + '?deleted'
+
+
+# ==============================================================================
+# Bitácora de Incidentes & Mantenimientos (Incidents)
+# ==============================================================================
+
+class IncidentList(ListView):
+    model = Incident
+    template_name = 'core/incident_list.html'
+    context_object_name = 'incidents'
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Incident.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)
+        ).select_related('group', 'assigned_to', 'created_by').distinct().order_by('-created_at')
+
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(resolution__icontains=q))
+
+        status = self.request.GET.get('status', '').strip()
+        if status in ('open', 'in_progress', 'resolved'):
+            qs = qs.filter(status=status)
+
+        priority = self.request.GET.get('priority', '').strip()
+        if priority in ('critical', 'high', 'medium', 'low'):
+            qs = qs.filter(priority=priority)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        base_qs = Incident.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)
+        ).distinct()
+        context['count_open'] = base_qs.filter(status='open').count()
+        context['count_in_progress'] = base_qs.filter(status='in_progress').count()
+        context['count_resolved'] = base_qs.filter(status='resolved').count()
+        return context
+
+
+class IncidentDetail(DetailView):
+    model = Incident
+    template_name = 'core/incident_detail.html'
+    context_object_name = 'incident'
+
+    def get_queryset(self):
+        user = self.request.user
+        return Incident.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)
+        ).select_related('group', 'assigned_to', 'created_by', 'last_modified_by').distinct()
+
+
+class IncidentCreate(CreateView):
+    model = Incident
+    form_class = IncidentForm
+    template_name = 'core/incident_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        form.instance.last_modified_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('incident_list') + '?created'
+
+
+class IncidentUpdate(UpdateView):
+    model = Incident
+    form_class = IncidentForm
+    template_name = 'core/incident_form.html'
+
+    def get_queryset(self):
+        user = self.request.user
+        return Incident.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)
+        ).distinct()
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.last_modified_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('incident_detail', args=[self.object.pk]) + '?edited'
+
+
+class IncidentDelete(DeleteView):
+    model = Incident
+    template_name = 'core/incident_confirm_delete.html'
+
+    def get_queryset(self):
+        user = self.request.user
+        return Incident.objects.filter(
+            Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True)
+        ).distinct()
+
+    def get_success_url(self):
+        return reverse_lazy('incident_list') + '?deleted'
+
+
+def incident_set_status(request, pk, new_status):
+    if new_status not in ('open', 'in_progress', 'resolved'):
+        raise Http404
+    user = request.user
+    incident = Incident.objects.filter(
+        Q(group__members=user) | Q(created_by=user) | Q(assigned_to=user) | Q(group__isnull=True),
+        pk=pk,
+    ).distinct().first()
+    if not incident:
+        raise Http404
+    incident.status = new_status
+    incident.last_modified_by = user
+    incident.save()
+    return HttpResponseRedirect(reverse('incident_detail', args=[incident.pk]) + '?edited')
