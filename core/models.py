@@ -11,13 +11,10 @@ from django.utils.timezone import now
 from encrypted_model_fields.fields import EncryptedCharField
 from ckeditor_uploader.fields import RichTextUploadingField
 from private_storage.fields import PrivateFileField
-from private_storage.storage.files import PrivateFileSystemStorage
 from simple_history.models import HistoricalRecords
+from tesis.blob_storage import get_private_storage
 
-storage2 = PrivateFileSystemStorage(
-    location=os.path.join(getattr(settings, 'PRIVATE_STORAGE_ROOT', os.path.join(settings.BASE_DIR, 'media')), 'group-private'),
-    base_url='/group-private/'
-)
+storage2 = get_private_storage('group-private', '/group-private/')
 
 
 class CommonInfo(models.Model):

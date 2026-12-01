@@ -162,12 +162,21 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # WhiteNoise: compresión, caché y fallback dinámico a finders (evita fallos de manifest en Vercel)
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 WHITENOISE_USE_FINDERS = True
 
-# Media files
+# Media files & Vercel Blob persistent cloud storage
+USE_VERCEL_BLOB = bool(os.environ.get('BLOB_READ_WRITE_TOKEN', '').strip())
 MEDIA_URL = '/media/'
 MEDIA_ROOT = '/tmp/media' if IS_VERCEL else os.path.join(BASE_DIR, 'media')
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'tesis.blob_storage.VercelBlobStorage' if USE_VERCEL_BLOB else 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 # Configuración de almacenamiento privado autenticado (django-private-storage)
 PRIVATE_STORAGE_ROOT = os.environ.get('PRIVATE_STORAGE_ROOT', MEDIA_ROOT)
