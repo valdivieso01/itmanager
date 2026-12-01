@@ -15,8 +15,8 @@ class UserCreationFormWithEmail(UserCreationForm):
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
-        if User.objects.filter(email=email) is None:
-            raise forms.ValidationError("Email exists, try with other.")
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("Ya existe un usuario con ese correo electrónico.")
         return email
 
 class ProfileForm(forms.ModelForm):
@@ -118,6 +118,7 @@ class KeyForm(forms.ModelForm):
 
         fields = [
             'name',
+            'category',
             'username',
             'password',
             'note',
@@ -127,6 +128,7 @@ class KeyForm(forms.ModelForm):
 
         labels = {
             'name': '',
+            'category': '',
             'username': '',
             'password': '',
             'note': '',
@@ -135,11 +137,12 @@ class KeyForm(forms.ModelForm):
         }
 
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Name'}),
-            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username'}),
-            'password': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Password'}),
-            'note': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Note'}),
-            'url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'URL'}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la credencial'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
+            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario'}),
+            'password': forms.PasswordInput(render_value=True, attrs={'class': 'form-control', 'placeholder': 'Contraseña'}),
+            'note': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Notas'}),
+            'url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'URL / Host'}),
             'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
@@ -148,6 +151,6 @@ class KeyForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_id = 'key-form'
         self.helper.form_method = 'post'
-        self.helper.add_input(Submit('submit', 'Accept'))
+        self.helper.add_input(Submit('submit', 'Guardar'))
         self.helper.add_input(
-            Button('cancel', 'Cancel', css_class='btn btn-secondary', onclick="window.history.back()"))
+            Button('cancel', 'Cancelar', css_class='btn btn-secondary', onclick="window.history.back()"))

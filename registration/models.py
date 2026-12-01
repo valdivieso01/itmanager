@@ -24,9 +24,47 @@ storage1 = PrivateFileSystemStorage(
 )
 
 
+KEY_CATEGORY_CHOICES = [
+    ('web', 'Web / Panel'),
+    ('ssh', 'SSH / Servidor'),
+    ('db', 'Base de Datos'),
+    ('vpn', 'VPN / Acceso Remoto'),
+    ('network', 'Red / WiFi / Firewall'),
+    ('email', 'Correo / Cloud'),
+    ('other', 'Otro'),
+]
+
+
+def _encrypt_file_once(file_field):
+    if not file_field:
+        return
+    try:
+        file_path = file_field.path
+        if not os.path.exists(file_path):
+            return
+        with open(file_path, 'rb') as f:
+            data = f.read()
+        if not data or data.startswith(b'gAAAAA'):
+            return
+        key = getattr(settings, 'FIELD_ENCRYPTION_KEY', None)
+        if not key:
+            return
+        fernet = Fernet(key.encode() if isinstance(key, str) else key)
+        encrypted = fernet.encrypt(data)
+        with open(file_path, 'wb') as f:
+            f.write(encrypted)
+    except Exception:
+        pass
+
+
 def custom_upload_to(instance, filename):
-    old_instance = Profile.objects.get(pk=instance.pk)
-    old_instance.avatar.delete()
+    if instance.pk:
+        try:
+            old_instance = Profile.objects.get(pk=instance.pk)
+            if old_instance.avatar:
+                old_instance.avatar.delete(save=False)
+        except Profile.DoesNotExist:
+            pass
     return 'profiles/' + filename
 
 
@@ -74,6 +112,7 @@ def upload_key(instance, filename):
 
 class Key(CommonInfo):
     name = models.CharField(verbose_name="Name", max_length=50)
+    category = models.CharField(verbose_name="Categoría", max_length=20, choices=KEY_CATEGORY_CHOICES, default='other', blank=True)
     username = models.CharField(verbose_name="Username", max_length=50, blank=True, null=True)
     password = EncryptedCharField(verbose_name="Password", max_length=50, blank=True, null=True)
     note = models.CharField(verbose_name="Note", max_length=200, blank=True, null=True)
@@ -98,16 +137,7 @@ class Key(CommonInfo):
 
 @receiver(post_save, sender=Key)
 def save_key(sender, instance, **kwargs):
-
-    if instance.file:
-        input_file = instance.file.path
-        output_file = instance.file.path
-        with open(input_file, 'rb') as f:
-            data = f.read()
-        fernet = Fernet(settings.SECRET_KEY)
-        encrypted = fernet.encrypt(data)
-        with open(output_file, 'wb') as f:
-            f.write(encrypted)
+    _encrypt_file_once(instance.file)
 
 
 class Note(CommonInfo):
@@ -155,16 +185,5 @@ class Guide(CommonInfo):
 
 @receiver(post_save, sender=Guide)
 def save_guide(sender, instance, **kwargs):
-    if instance.file:
-        input_file = instance.file.path
-        output_file = instance.file.path
-
-        with open(input_file, 'rb') as f:
-            data = f.read()
-
-        fernet = Fernet(settings.SECRET_KEY)
-        encrypted = fernet.encrypt(data)
-
-        with open(output_file, 'wb') as f:
-            f.write(encrypted)
+    _encrypt_file_once(instance.file)
 

@@ -45,7 +45,7 @@
                             <div class="col-6 mb-1"><strong>Interno:</strong> {{user.intern_number|default:"—"}}</div>
                             <div class="col-6 mb-1"><strong>Email:</strong> {{user.email|default:"—"}}</div>
                             <div class="col-6 mb-1"><strong>Ubicación:</strong> {{user.city|default:""}} {{user.country|default:""}}</div>
-                            <div class="col-12 mb-1"><strong>Dirección:</strong> {{user.adress|default:"—"}}</div>
+                            <div class="col-12 mb-1"><strong>Dirección:</strong> {{user.address|default:"—"}}</div>
                             <div class="col-12 mt-1"><strong>Observaciones:</strong> {{user.observations|default:"—"}}</div>
                         </div>
                     </div>
@@ -78,7 +78,7 @@
         rows.push([
             "{{u.full_name|escapejs}}", "{{u.department|escapejs}}", "{{u.job_title|escapejs}}",
             "{{u.phone_number|escapejs}}", "{{u.intern_number|escapejs}}", "{{u.email|escapejs}}",
-            "{{u.city|escapejs}}", "{{u.country|escapejs}}", "{{u.adress|escapejs}}", "{{u.observations|escapejs}}"
+            "{{u.city|escapejs}}", "{{u.country|escapejs}}", "{{u.address|escapejs}}", "{{u.observations|escapejs}}"
         ]);
         {% endfor %}
         var csvContent = "\uFEFF" + rows.map(function(e){ return e.map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");

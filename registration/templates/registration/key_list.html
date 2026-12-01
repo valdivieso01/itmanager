@@ -10,11 +10,12 @@
         <li class="breadcrumb-item active">Bóveda de Llaves & Credenciales</li>
     </ol>
 
-    <div class="row justify-content-between align-items-center mb-4">
+    <div class="row justify-content-between align-items-center mb-3">
         <div class="col-md-7 col-lg-6 mb-2 mb-md-0">
             <form method="GET" action="">
                 <div class="input-group shadow-sm">
                     <input class="form-control" type="text" placeholder="Buscar llaves o credenciales..." name="q" value="{{ request.GET.q }}">
+                    {% if request.GET.cat %}<input type="hidden" name="cat" value="{{ request.GET.cat }}">{% endif %}
                     <div class="input-group-append">
                         <button class="btn btn-primary" type="submit"><i class="fas fa-search mr-1"></i> Buscar</button>
                     </div>
@@ -26,6 +27,17 @@
                 <i class="fas fa-plus mr-1"></i> Nueva Credencial
             </a>
         </div>
+    </div>
+
+    <!-- Category filter pills -->
+    <div class="mb-4 d-flex flex-wrap">
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if not request.GET.cat %}btn-primary{% else %}btn-outline-secondary{% endif %}">Todas</a>
+        <a href="?cat=web{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'web' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Web / Panel</a>
+        <a href="?cat=ssh{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'ssh' %}btn-primary{% else %}btn-outline-secondary{% endif %}">SSH / Servidor</a>
+        <a href="?cat=db{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'db' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Base de Datos</a>
+        <a href="?cat=vpn{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'vpn' %}btn-primary{% else %}btn-outline-secondary{% endif %}">VPN</a>
+        <a href="?cat=network{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'network' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Red / WiFi</a>
+        <a href="?cat=email{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm mr-1 mb-1 {% if request.GET.cat == 'email' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Correo / Cloud</a>
     </div>
 
     {% if 'edited' in request.GET %}
@@ -56,8 +68,11 @@
                                     <i class="fas fa-key"></i>
                                 </span>
                                 <div>
-                                    <h6 class="mb-0 font-weight-bold text-dark">{{key.name}}</h6>
-                                    <small class="text-muted">Credencial de acceso cifrada</small>
+                                    <h6 class="mb-0 font-weight-bold text-dark">
+                                        {{key.name}}
+                                        <span class="badge badge-pill kpi-badge ml-2" style="font-size: 0.7rem;">{{ key.get_category_display }}</span>
+                                    </h6>
+                                    <small class="text-muted">{% if key.username %}{{key.username}} · {% endif %}Credencial cifrada</small>
                                 </div>
                             </div>
                             <div class="col-auto">

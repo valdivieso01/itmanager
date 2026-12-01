@@ -1172,4 +1172,156 @@ body {
     border-top: 1px solid #e2e8f0 !important;
 }
 
+/* ==========================================================================
+   KPI Badges, Global Search & Dark Mode
+   ========================================================================== */
+
+.kpi-badge {
+    background-color: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 0.72rem;
+    padding: 5px 10px;
+}
+
+.navbar-search-btn {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 8px;
+    padding: 5px 10px;
+}
+
+.navbar-search-btn:hover,
+.navbar-search-btn:focus {
+    background-color: #334155;
+    color: #f8fafc;
+    box-shadow: none;
+}
+
+.navbar-search-kbd {
+    background-color: #0f172a;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    font-size: 0.68rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* Dark Mode Theme */
+html.dark-mode body {
+    background-color: #0b1120;
+    color: #e2e8f0;
+}
+
+html.dark-mode .card,
+html.dark-mode .dashboard-card,
+html.dark-mode .breadcrumb,
+html.dark-mode .modal-content,
+html.dark-mode .dropdown-menu,
+html.dark-mode .list-group-item {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #e2e8f0;
+}
+
+html.dark-mode .card-header,
+html.dark-mode .card-footer,
+html.dark-mode .modal-header,
+html.dark-mode .modal-footer,
+html.dark-mode .bg-white,
+html.dark-mode .bg-light {
+    background-color: #131c31 !important;
+    border-color: #1e293b !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark-mode .text-dark {
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode .text-muted {
+    color: #94a3b8 !important;
+}
+
+html.dark-mode .form-control,
+html.dark-mode .input-group-text {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+html.dark-mode .form-control:focus {
+    background-color: #1e293b;
+    color: #ffffff;
+}
+
+html.dark-mode .dropdown-item {
+    color: #e2e8f0;
+}
+
+html.dark-mode .dropdown-item:hover,
+html.dark-mode .list-group-item-action:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode .dropdown-divider {
+    border-top-color: #1e293b;
+}
+
+html.dark-mode .dashboard-icon,
+html.dark-mode .kpi-badge {
+    background-color: rgba(37, 99, 235, 0.18);
+    color: #60a5fa;
+}
+
+html.dark-mode .close {
+    color: #94a3b8;
+    text-shadow: none;
+}
+
+html.dark-mode code {
+    color: #93c5fd;
+}
+
+html.dark-mode .table {
+    color: #e2e8f0;
+}
+
+html.dark-mode .table-bordered td,
+html.dark-mode .table-bordered th {
+    border-color: #334155;
+}
+
+/* Print Stylesheet for Survey PDF Reports */
+@media print {
+    .no-print,
+    .navbar,
+    .sidebar-wrapper,
+    .sidebar-overlay,
+    .breadcrumb,
+    #floating-button,
+    #container-floating {
+        display: none !important;
+    }
+
+    .page-wrapper.toggled .page-content,
+    .page-wrapper .page-content {
+        padding-left: 0 !important;
+        padding-top: 0 !important;
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+    }
+}
+
 
