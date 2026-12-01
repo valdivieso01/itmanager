@@ -19,7 +19,10 @@
                         <i class="fas fa-key"></i>
                     </span>
                     <div>
-                        <h3 class="font-weight-bold text-dark mb-0">{{key.name}}</h3>
+                        <h3 class="font-weight-bold text-dark mb-0">
+                            {{key.name}}
+                            <span class="badge badge-pill kpi-badge ml-2 align-middle" style="font-size: 0.75rem;">{{ key.get_category_display }}</span>
+                        </h3>
                         <small class="text-muted">Credencial de acceso cifrada</small>
                     </div>
                 </div>
@@ -55,7 +58,10 @@
             <div class="col-md-6 mb-3">
                 <div class="card h-100 shadow-sm">
                     <div class="card-header d-flex justify-content-between align-items-center py-2">
-                        <span><i class="fas fa-lock text-muted mr-2"></i><strong>Contraseña / Password</strong></span>
+                        <span>
+                            <i class="fas fa-lock text-muted mr-2"></i><strong>Contraseña / Password</strong>
+                            <span id="pass-strength-badge" class="badge badge-pill ml-2"></span>
+                        </span>
                         <div>
                             <button type="button" class="btn btn-outline-secondary btn-sm mr-1" id="toggle-pass-btn" onclick="togglePasswordView()" title="Mostrar / Ocultar">
                                 <i class="fas fa-eye" id="toggle-pass-icon"></i>
@@ -140,7 +146,11 @@
                     <div class="border-bottom pb-2 mb-2 small">
                         <div class="text-muted mb-1"><i class="far fa-clock mr-1"></i> {{k.history_date}}</div>
                         <div><strong>Usuario:</strong> <code>{{k.username}}</code></div>
-                        <div><strong>Contraseña:</strong> <code>{{k.password}}</code></div>
+                        <div>
+                            <strong>Contraseña:</strong>
+                            <code class="hist-pass" data-secret="{{k.password}}">••••••••</code>
+                            <button type="button" class="btn btn-link btn-sm p-0 ml-1" onclick="toggleHistPass(this)" title="Mostrar / Ocultar"><i class="fas fa-eye small"></i></button>
+                        </div>
                         {% if k.file %}
                         <div><strong>Archivo:</strong> <a href="{{k.file.url}}">{{k.file}}</a></div>
                         {% endif %}
@@ -187,6 +197,37 @@ function togglePasswordView() {
         $icon.removeClass('fa-eye-slash').addClass('fa-eye');
     }
 }
+
+function toggleHistPass(btn) {
+    var $code = $(btn).prev('.hist-pass');
+    var $icon = $(btn).find('i');
+    if ($code.text() === '••••••••') {
+        $code.text($code.data('secret') || '—');
+        $icon.removeClass('fa-eye').addClass('fa-eye-slash');
+    } else {
+        $code.text('••••••••');
+        $icon.removeClass('fa-eye-slash').addClass('fa-eye');
+    }
+}
+
+(function evaluateStrength() {
+    var pwd = $('#p2').text() || '';
+    var $badge = $('#pass-strength-badge');
+    if (!pwd) return;
+    var score = 0;
+    if (pwd.length >= 8) score++;
+    if (pwd.length >= 12) score++;
+    if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+    if (/\d/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+    if (score >= 4) {
+        $badge.addClass('badge-success').text('Fuerte');
+    } else if (score >= 2) {
+        $badge.addClass('badge-warning').text('Media');
+    } else {
+        $badge.addClass('badge-danger').text('Débil');
+    }
+})();
 </script>
 </main>
 {% endblock %}

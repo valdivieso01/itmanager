@@ -9,7 +9,7 @@ from .views import HomePage, KeyCreate, KeyDetail, \
     GuideDelete, GuideUpdate, SurveyCreate, SurveyDetail, SurveyDelete, SurveyUpdate, SurveyUserCreate, \
     SurveyUserDelete, SurveyUserUpdate, SurveyUserList, SurveyWorkStationDelete, SurveyWorkStationUpdate, \
     SurveyWorkStationCreate, SurveyWorkStationList, SurveyServerCreate, SurveyServerList, SurveyServerDelete, \
-    SurveyServerUpdate, SurveyDeviceCreate, SurveyDeviceList, SurveyDeviceDelete, SurveyDeviceUpdate, MyStorageView2, search_qr_set, search_qr_key, search_qr_backup, search_qr_guide, search_qr_survey
+    SurveyServerUpdate, SurveyDeviceCreate, SurveyDeviceList, SurveyDeviceDelete, SurveyDeviceUpdate, MyStorageView2, search_qr_set, search_qr_key, search_qr_backup, search_qr_guide, search_qr_survey, global_search
 
 urlpatterns = [
     # path private files
@@ -17,8 +17,9 @@ urlpatterns = [
     re_path(r'^group-private/(?P<path>.*)$', MyStorageView2.as_view()),
     re_path(r'^ckeditor/upload/', uploader_views.upload, name='ckeditor_upload'),
     re_path(r'^ckeditor/browse/', never_cache(uploader_views.browse), name='ckeditor_browse'),
-    # path home
+    # path home & global search
     path('', HomePage.as_view(), name="home"),
+    path('api/search/', login_required(global_search), name="global_search"),
     # paths groups
     path('group_list', login_required(GroupList.as_view()), name="group_list"),
     path('group_create', login_required(GroupCreate.as_view()), name="group_create"),

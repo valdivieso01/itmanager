@@ -36,9 +36,47 @@ class CommonInfo(models.Model):
         abstract = True
 
 
+KEY_CATEGORY_CHOICES = [
+    ('web', 'Web / Panel'),
+    ('ssh', 'SSH / Servidor'),
+    ('db', 'Base de Datos'),
+    ('vpn', 'VPN / Acceso Remoto'),
+    ('network', 'Red / WiFi / Firewall'),
+    ('email', 'Correo / Cloud'),
+    ('other', 'Otro'),
+]
+
+
+def _encrypt_file_once(file_field):
+    if not file_field:
+        return
+    try:
+        file_path = file_field.path
+        if not os.path.exists(file_path):
+            return
+        with open(file_path, 'rb') as f:
+            data = f.read()
+        if not data or data.startswith(b'gAAAAA'):
+            return
+        key = getattr(settings, 'FIELD_ENCRYPTION_KEY', None)
+        if not key:
+            return
+        fernet = Fernet(key.encode() if isinstance(key, str) else key)
+        encrypted = fernet.encrypt(data)
+        with open(file_path, 'wb') as f:
+            f.write(encrypted)
+    except Exception:
+        pass
+
+
 def custom_upload_to(instance, filename):
-    old_instance = Group.objects.get(pk=instance.pk)
-    old_instance.image.delete()
+    if instance.pk:
+        try:
+            old_instance = Group.objects.get(pk=instance.pk)
+            if old_instance.image:
+                old_instance.image.delete(save=False)
+        except Group.DoesNotExist:
+            pass
     return 'images/' + filename
 
 
@@ -87,10 +125,11 @@ def upload_key(instance, filename):
 
 class Key(CommonInfo):
     name = models.CharField(verbose_name="Name", max_length=50)
+    category = models.CharField(verbose_name="Categoría", max_length=20, choices=KEY_CATEGORY_CHOICES, default='other', blank=True)
     username = models.CharField(verbose_name="Username", max_length=50, blank=True, null=True)
     password = EncryptedCharField(verbose_name="Password", max_length=50, blank=True, null=True)
     note = models.CharField(verbose_name="Note", max_length=200, blank=True, null=True)
-    url = models.CharField(verbose_name="URL", max_length=50, blank=True, null=True)
+    url = models.CharField(verbose_name="URL", max_length=200, blank=True, null=True)
     file = PrivateFileField("File", storage=storage2, upload_to=upload_key, blank=True, null=True)
     set = models.ForeignKey(Set, on_delete=models.CASCADE)
     slug = models.SlugField()
@@ -107,15 +146,7 @@ class Key(CommonInfo):
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         super(Key, self).save(*args, **kwargs)
-        if self.file:
-            input_file = self.file.path
-            output_file = self.file.path
-            with open(input_file, 'rb') as f:
-                data = f.read()
-            fernet = Fernet(settings.SECRET_KEY)
-            encrypted = fernet.encrypt(data)
-            with open(output_file, 'wb') as f:
-                f.write(encrypted)
+        _encrypt_file_once(self.file)
 
 #Antes usaba señales para cifrar archivos, ahora lo hago desde la funcion save
 #@receiver(post_save, sender=Key)
@@ -159,15 +190,7 @@ class Guide(CommonInfo):
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         super(Guide, self).save(*args, **kwargs)
-        if self.file:
-            input_file = self.file.path
-            output_file = self.file.path
-            with open(input_file, 'rb') as f:
-                data = f.read()
-            fernet = Fernet(settings.SECRET_KEY)
-            encrypted = fernet.encrypt(data)
-            with open(output_file, 'wb') as f:
-                f.write(encrypted)
+        _encrypt_file_once(self.file)
 
 
 def upload_backup(instance, filename):
@@ -192,15 +215,7 @@ class Backup(CommonInfo):
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         super(Backup, self).save(*args, **kwargs)
-        if self.file:
-            input_file = self.file.path
-            output_file = self.file.path
-            with open(input_file, 'rb') as f:
-                data = f.read()
-            fernet = Fernet(settings.SECRET_KEY)
-            encrypted = fernet.encrypt(data)
-            with open(output_file, 'wb') as f:
-                f.write(encrypted)
+        _encrypt_file_once(self.file)
 
 
 def upload_survey(instance, filename):
@@ -236,15 +251,7 @@ class Survey(CommonInfo):
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         super(Survey, self).save(*args, **kwargs)
-        if self.file:
-            input_file = self.file.path
-            output_file = self.file.path
-            with open(input_file, 'rb') as f:
-                data = f.read()
-            fernet = Fernet(settings.SECRET_KEY)
-            encrypted = fernet.encrypt(data)
-            with open(output_file, 'wb') as f:
-                f.write(encrypted)
+        _encrypt_file_once(self.file)
 
 
 class SurveyWorkStation(CommonInfo):
@@ -307,7 +314,7 @@ class SurveyUser(CommonInfo):
 
 class SurveyServer(CommonInfo):
     name = models.CharField(verbose_name="Name", max_length=50, blank=True, null=True)
-    ip = models.IntegerField(verbose_name="Ip", blank=True, null=True)
+    ip = models.CharField(verbose_name="IP", max_length=45, blank=True, null=True)
     connection = models.CharField(verbose_name="Connection", max_length=50, blank=True, null=True)
     username = models.CharField(verbose_name="Username", max_length=50, blank=True, null=True)
     password = models.CharField(verbose_name="Password", max_length=50, blank=True, null=True)
@@ -331,7 +338,7 @@ class SurveyServer(CommonInfo):
 
 class SurveyDevice(CommonInfo):
     name = models.CharField(verbose_name="Name", max_length=50, blank=True, null=True)
-    ip = models.IntegerField(verbose_name="Ip", blank=True, null=True)
+    ip = models.CharField(verbose_name="IP", max_length=45, blank=True, null=True)
     connection = models.CharField(verbose_name="Connection", max_length=50, blank=True, null=True)
     username = models.CharField(verbose_name="Username", max_length=50, blank=True, null=True)
     password = models.CharField(verbose_name="Password", max_length=50, blank=True, null=True)
@@ -341,8 +348,8 @@ class SurveyDevice(CommonInfo):
     slug = models.SlugField()
 
     class Meta:
-        verbose_name = "Survey Server"
-        verbose_name_plural = "Surveys Servers"
+        verbose_name = "Survey Device"
+        verbose_name_plural = "Surveys Devices"
         ordering = ['last_modified_at']
 
     def __str__(self):

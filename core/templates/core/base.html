@@ -21,14 +21,19 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
 
         <!-- Custom CSS -->
-        <link href="{% static 'core/css/main.css' %}?v=5" rel="stylesheet">
+        <link href="{% static 'core/css/main.css' %}?v=6" rel="stylesheet">
         <link href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48" rel="icon">
         <link href="/favicon.png" type="image/png" sizes="256x256" rel="icon">
         <link href="/apple-touch-icon.png" rel="apple-touch-icon">
+        <script>
+            if (localStorage.getItem('itmanager_theme') === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+            }
+        </script>
     </head>
     <body>
         {% if request.user.is_authenticated %}
-            <nav class="navbar navbar-dark shadow-sm sticky-top" style="background-color: #0f172a; border-bottom: 1px solid #1e293b; z-index: 1030;">
+            <nav class="navbar navbar-dark shadow-sm sticky-top no-print" style="background-color: #0f172a; border-bottom: 1px solid #1e293b; z-index: 1030;">
                 <div class="container-fluid d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
                         <button id="show-sidebar" class="btn mr-2" type="button" title="Abrir/Cerrar Menú">
@@ -39,7 +44,12 @@
                             <span>IT Manager</span>
                         </a>
                     </div>
-                    <div id="menu">
+                    <div id="menu" class="d-flex align-items-center">
+                        <button type="button" class="btn btn-sm navbar-search-btn mr-2 mr-md-3 d-flex align-items-center" data-toggle="modal" data-target="#globalSearchModal" title="Búsqueda global (Ctrl+K)">
+                            <i class="fas fa-search"></i>
+                            <span class="d-none d-md-inline ml-2 mr-2">Buscar...</span>
+                            <kbd class="d-none d-md-inline navbar-search-kbd">Ctrl K</kbd>
+                        </button>
                         <ul class="navbar-nav flex-row align-items-center">
                             <li class="nav-item dropdown">
                                 <a href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="d-flex align-items-center text-decoration-none navbar-user-pill px-2 py-1 rounded">
@@ -67,6 +77,10 @@
                                         <span>Ver Perfil</span>
                                         <i class="fas fa-user-circle text-primary ml-2" style="width: 18px; text-align: center;"></i>
                                     </a>
+                                    <button type="button" id="theme-toggle-btn" class="dropdown-item d-flex align-items-center justify-content-end py-2 text-right">
+                                        <span id="theme-toggle-label">Modo Oscuro</span>
+                                        <i id="theme-toggle-icon" class="fas fa-moon text-primary ml-2" style="width: 18px; text-align: center;"></i>
+                                    </button>
                                     <div class="dropdown-divider my-1"></div>
                                     <a class="dropdown-item d-flex align-items-center justify-content-end py-2 text-danger text-right" href="{% url 'logout' %}">
                                         <span>Cerrar sesión</span>
@@ -84,8 +98,8 @@
             {% else %}
                 <div class="page-wrapper chiller-theme">
             {% endif %}
-                    <div id="sidebar-overlay" class="sidebar-overlay"></div>
-                    <nav id="sidebar" class="sidebar-wrapper">
+                    <div id="sidebar-overlay" class="sidebar-overlay no-print"></div>
+                    <nav id="sidebar" class="sidebar-wrapper no-print">
                         <div class="sidebar-content">
                             <div class="sidebar-menu pt-2">
                                 <ul>
@@ -95,68 +109,68 @@
                                     <li>
                                         <a href="{% url 'home' %}">
                                             <i class="fa fa-home"></i>
-                                            <span>Home / Dashboard</span>
+                                            <span>Inicio / Dashboard</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'group_list' %}">
                                             <i class="fa fa-users"></i>
-                                            <span>Groups</span>
+                                            <span>Grupos</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'profiles:list' %}">
                                             <i class="fa fa-address-book"></i>
-                                            <span>Profiles</span>
+                                            <span>Perfiles</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'messenger:list' %}">
                                             <i class="fa fa-comments"></i>
-                                            <span>Messages</span>
+                                            <span>Mensajes</span>
                                         </a>
                                     </li>
                                     <li class="header-menu">
-                                        <span>Personal & Vault</span>
+                                        <span>Personal & Bóveda</span>
                                     </li>
                                     <li>
                                         <a href="{% url 'profile' %}">
                                             <i class="fa fa-address-card"></i>
-                                            <span>My Profile</span>
+                                            <span>Mi Perfil</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'key_list' %}">
                                             <i class="fa fa-key"></i>
-                                            <span>Credentials Vault</span>
+                                            <span>Bóveda de Credenciales</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'note_list' %}">
                                             <i class="fa fa-sticky-note"></i>
-                                            <span>Admin Notes</span>
+                                            <span>Notas Rápidas</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'guide_list' %}">
                                             <i class="fa fa-book"></i>
-                                            <span>Guides & Docs</span>
+                                            <span>Guías & Documentos</span>
                                         </a>
                                     </li>
                                     {% if request.user.is_superuser %}
                                     <li class="header-menu">
-                                        <span>Administration</span>
+                                        <span>Administración</span>
                                     </li>
                                     <li>
                                         <a href="{% url 'user_list' %}">
                                             <i class="fa fa-user-cog"></i>
-                                            <span>User Management</span>
+                                            <span>Gestión de Usuarios</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{% url 'admin:index' %}" target="_blank">
                                             <i class="fa fa-shield-alt"></i>
-                                            <span>Django Admin</span>
+                                            <span>Admin de Django</span>
                                         </a>
                                     </li>
                                     {% endif %}
@@ -174,6 +188,24 @@
 
         {% if request.user.is_authenticated %}
             </div>
+
+            <!-- Global Search Modal (Ctrl+K) -->
+            <div class="modal fade no-print" id="globalSearchModal" tabindex="-1" role="dialog" aria-labelledby="globalSearchLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document" style="margin-top: 8vh;">
+                    <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+                        <div class="modal-header border-bottom py-3 px-4 align-items-center">
+                            <i class="fas fa-search text-primary mr-3"></i>
+                            <input type="text" id="globalSearchInput" class="form-control border-0 shadow-none p-0" placeholder="Buscar grupos, credenciales, guías, notas, servidores, IPs..." autocomplete="off" style="font-size: 1rem;">
+                            <button type="button" class="close ml-2" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                        </div>
+                        <div id="globalSearchResults" class="list-group list-group-flush" style="max-height: 60vh; overflow-y: auto;">
+                            <div class="p-4 text-center text-muted small">
+                                Escribe al menos 2 caracteres para buscar en toda tu infraestructura.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         {% endif %}
 
         <!-- jQuery, Popper & Bootstrap JS -->
@@ -186,6 +218,63 @@
             jQuery(function ($) {
                 // Initialize Bootstrap tooltips
                 $('[data-toggle="tooltip"]').tooltip();
+
+                // Dark Mode toggle
+                function syncThemeButton() {
+                    var isDark = document.documentElement.classList.contains('dark-mode');
+                    $('#theme-toggle-label').text(isDark ? 'Modo Claro' : 'Modo Oscuro');
+                    $('#theme-toggle-icon').toggleClass('fa-moon', !isDark).toggleClass('fa-sun', isDark);
+                }
+                syncThemeButton();
+                $('#theme-toggle-btn').on('click', function (e) {
+                    e.preventDefault();
+                    document.documentElement.classList.toggle('dark-mode');
+                    var isDark = document.documentElement.classList.contains('dark-mode');
+                    localStorage.setItem('itmanager_theme', isDark ? 'dark' : 'light');
+                    syncThemeButton();
+                });
+
+                // Global Search (Ctrl+K / Cmd+K)
+                $(document).on('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                        e.preventDefault();
+                        $('#globalSearchModal').modal('show');
+                    }
+                });
+                $('#globalSearchModal').on('shown.bs.modal', function () {
+                    $('#globalSearchInput').trigger('focus').select();
+                });
+                var searchTimer = null;
+                $('#globalSearchInput').on('input', function () {
+                    var query = $(this).val().trim();
+                    var $box = $('#globalSearchResults');
+                    clearTimeout(searchTimer);
+                    if (query.length < 2) {
+                        $box.html('<div class="p-4 text-center text-muted small">Escribe al menos 2 caracteres para buscar en toda tu infraestructura.</div>');
+                        return;
+                    }
+                    $box.html('<div class="p-4 text-center text-muted small"><i class="fas fa-spinner fa-spin mr-2"></i>Buscando...</div>');
+                    searchTimer = setTimeout(function () {
+                        $.getJSON("{% url 'global_search' %}", { q: query }, function (data) {
+                            if (!data.results || data.results.length === 0) {
+                                $box.html('<div class="p-4 text-center text-muted small">No se encontraron resultados para "' + $('<div>').text(query).html() + '".</div>');
+                                return;
+                            }
+                            var html = '';
+                            data.results.forEach(function (item) {
+                                html += '<a href="' + item.url + '" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 px-4">'
+                                    + '<div class="d-flex align-items-center title-cut">'
+                                    + '<span class="d-inline-flex align-items-center justify-content-center rounded-circle mr-3" style="width: 34px; height: 34px; background-color: #eff6ff; color: #2563eb; flex-shrink: 0;">'
+                                    + '<i class="' + item.icon + '"></i></span>'
+                                    + '<div class="title-cut"><div class="font-weight-bold text-dark small">' + $('<div>').text(item.title).html() + '</div>'
+                                    + '<div class="text-muted" style="font-size: 0.78rem;">' + $('<div>').text(item.subtitle).html() + '</div></div></div>'
+                                    + '<span class="badge badge-pill kpi-badge ml-2 text-nowrap">' + $('<div>').text(item.type).html() + '</span>'
+                                    + '</a>';
+                            });
+                            $box.html(html);
+                        });
+                    }, 220);
+                });
 
                 $(".sidebar-dropdown > a").click(function() {
                     $(".sidebar-submenu").slideUp(200);

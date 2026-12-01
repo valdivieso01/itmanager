@@ -1,13 +1,17 @@
 from django.forms import forms
-from django.http import HttpResponseRedirect, Http404
+from django.http import HttpResponseRedirect, Http404, JsonResponse
 from django.views.generic.base import TemplateView
+from django.contrib.auth.models import User
+from django.db.models import Q
 from private_storage.views import PrivateStorageView
 from .models import Group, Set, Key, Backup, Survey, Guide, storage2, SurveyUser, SurveyWorkStation, SurveyServer, SurveyDevice
 from .forms import GroupForm, SetForm, KeyForm, BackupForm, SurveyForm, GuideForm, SurveyUserForm, SurveyWorkStationForm, SurveyServerForm, SurveyDeviceForm
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DetailView, DeleteView, CreateView, UpdateView
-
 from django.contrib.auth.views import LoginView
+from registration.models import Key as PersonalKey, Guide as PersonalGuide, Note as PersonalNote
+from messenger.models import Thread
+
 
 class HomePage(TemplateView):
     template_name = "core/home.html"
@@ -16,6 +20,189 @@ class HomePage(TemplateView):
         if not request.user.is_authenticated:
             return LoginView.as_view(template_name="registration/login.html")(request, *args, **kwargs)
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        user_groups = Group.objects.filter(members=user)
+
+        context['kpi_groups'] = user_groups.count()
+        context['kpi_sets'] = Set.objects.filter(group__members=user).count()
+        context['kpi_keys'] = PersonalKey.objects.filter(profile__user=user).count() + Key.objects.filter(set__group__members=user).count()
+        context['kpi_guides'] = PersonalGuide.objects.filter(profile__user=user).count() + Guide.objects.filter(set__group__members=user).count()
+        context['kpi_notes'] = PersonalNote.objects.filter(profile__user=user).count()
+        context['kpi_threads'] = Thread.objects.filter(users=user).count()
+        context['kpi_users'] = User.objects.count() if user.is_superuser else 0
+        context['kpi_assets'] = (
+            SurveyServer.objects.filter(survey__set__group__members=user).count()
+            + SurveyWorkStation.objects.filter(survey__set__group__members=user).count()
+            + SurveyDevice.objects.filter(survey__set__group__members=user).count()
+        )
+
+        # Build recent activity feed across user's accessible resources
+        recent = []
+        for k in PersonalKey.objects.filter(profile__user=user).order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': k.name,
+                'category': 'Credencial personal',
+                'icon': 'fas fa-key',
+                'url': reverse('key_detail', args=[k.slug]),
+                'updated_at': k.last_modified_at,
+            })
+        for k in Key.objects.filter(set__group__members=user).select_related('set__group').order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': k.name,
+                'category': f'Credencial · {k.set.group.name}',
+                'icon': 'fas fa-key',
+                'url': reverse('key_detail', args=[k.set.group.slug, k.set.slug, k.slug]),
+                'updated_at': k.last_modified_at,
+            })
+        for g in PersonalGuide.objects.filter(profile__user=user).order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': g.name,
+                'category': 'Guía personal',
+                'icon': 'fas fa-book-reader',
+                'url': reverse('guide_detail', args=[g.slug]),
+                'updated_at': g.last_modified_at,
+            })
+        for g in Guide.objects.filter(set__group__members=user).select_related('set__group').order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': g.name,
+                'category': f'Guía · {g.set.group.name}',
+                'icon': 'fas fa-book-reader',
+                'url': reverse('guide_detail', args=[g.set.group.slug, g.set.slug, g.slug]),
+                'updated_at': g.last_modified_at,
+            })
+        for n in PersonalNote.objects.filter(profile__user=user).order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': n.name,
+                'category': 'Nota rápida',
+                'icon': 'fas fa-sticky-note',
+                'url': reverse('note_detail', args=[n.slug]),
+                'updated_at': n.last_modified_at,
+            })
+        for s in Survey.objects.filter(set__group__members=user).select_related('set__group').order_by('-last_modified_at')[:4]:
+            recent.append({
+                'title': s.name,
+                'category': f'Relevamiento · {s.set.group.name}',
+                'icon': 'fas fa-clipboard-check',
+                'url': reverse('survey_detail', args=[s.set.group.slug, s.set.slug, s.slug]),
+                'updated_at': s.last_modified_at,
+            })
+
+        recent.sort(key=lambda item: item['updated_at'], reverse=True)
+        context['recent_activity'] = recent[:6]
+        return context
+
+
+def global_search(request):
+    q = (request.GET.get('q') or '').strip()
+    if len(q) < 2:
+        return JsonResponse({'results': []})
+
+    user = request.user
+    results = []
+
+    for grp in Group.objects.filter(members=user).filter(Q(name__icontains=q) | Q(description__icontains=q))[:5]:
+        results.append({
+            'type': 'Grupo',
+            'icon': 'fas fa-users-cog',
+            'title': grp.name,
+            'subtitle': grp.description or 'Grupo de infraestructura',
+            'url': reverse('group_detail', args=[grp.slug]),
+        })
+
+    for s in Set.objects.filter(group__members=user).filter(Q(name__icontains=q) | Q(description__icontains=q)).select_related('group')[:5]:
+        results.append({
+            'type': 'Conjunto',
+            'icon': 'fas fa-cubes',
+            'title': s.name,
+            'subtitle': f'Grupo: {s.group.name}',
+            'url': reverse('set_detail', args=[s.group.slug, s.slug]),
+        })
+
+    for k in PersonalKey.objects.filter(profile__user=user).filter(Q(name__icontains=q) | Q(username__icontains=q) | Q(url__icontains=q) | Q(note__icontains=q))[:5]:
+        results.append({
+            'type': 'Credencial personal',
+            'icon': 'fas fa-key',
+            'title': k.name,
+            'subtitle': k.username or k.url or 'Bóveda personal',
+            'url': reverse('key_detail', args=[k.slug]),
+        })
+
+    for k in Key.objects.filter(set__group__members=user).filter(Q(name__icontains=q) | Q(username__icontains=q) | Q(url__icontains=q) | Q(note__icontains=q)).select_related('set__group')[:5]:
+        results.append({
+            'type': 'Credencial de grupo',
+            'icon': 'fas fa-key',
+            'title': k.name,
+            'subtitle': f'{k.set.group.name} / {k.set.name}',
+            'url': reverse('key_detail', args=[k.set.group.slug, k.set.slug, k.slug]),
+        })
+
+    for g in PersonalGuide.objects.filter(profile__user=user).filter(name__icontains=q)[:4]:
+        results.append({
+            'type': 'Guía personal',
+            'icon': 'fas fa-book-reader',
+            'title': g.name,
+            'subtitle': 'Base de conocimiento personal',
+            'url': reverse('guide_detail', args=[g.slug]),
+        })
+
+    for g in Guide.objects.filter(set__group__members=user).filter(name__icontains=q).select_related('set__group')[:4]:
+        results.append({
+            'type': 'Guía de grupo',
+            'icon': 'fas fa-book-reader',
+            'title': g.name,
+            'subtitle': f'{g.set.group.name} / {g.set.name}',
+            'url': reverse('guide_detail', args=[g.set.group.slug, g.set.slug, g.slug]),
+        })
+
+    for n in PersonalNote.objects.filter(profile__user=user).filter(Q(name__icontains=q) | Q(note__icontains=q))[:4]:
+        results.append({
+            'type': 'Nota',
+            'icon': 'fas fa-sticky-note',
+            'title': n.name,
+            'subtitle': 'Bitácora personal',
+            'url': reverse('note_detail', args=[n.slug]),
+        })
+
+    for sv in Survey.objects.filter(set__group__members=user).filter(Q(name__icontains=q) | Q(company__icontains=q) | Q(responsable__icontains=q)).select_related('set__group')[:4]:
+        results.append({
+            'type': 'Relevamiento',
+            'icon': 'fas fa-clipboard-check',
+            'title': sv.name,
+            'subtitle': sv.company or f'{sv.set.group.name} / {sv.set.name}',
+            'url': reverse('survey_detail', args=[sv.set.group.slug, sv.set.slug, sv.slug]),
+        })
+
+    for srv in SurveyServer.objects.filter(survey__set__group__members=user).filter(Q(name__icontains=q) | Q(ip__icontains=q) | Q(services__icontains=q)).select_related('survey__set__group')[:4]:
+        results.append({
+            'type': 'Servidor',
+            'icon': 'fas fa-server',
+            'title': srv.name or 'Servidor',
+            'subtitle': f'IP: {srv.ip or "—"} · {srv.survey.name}',
+            'url': reverse('surveyserver_list', args=[srv.survey.set.group.slug, srv.survey.set.slug, srv.survey.slug]),
+        })
+
+    for dev in SurveyDevice.objects.filter(survey__set__group__members=user).filter(Q(name__icontains=q) | Q(ip__icontains=q) | Q(type__icontains=q)).select_related('survey__set__group')[:4]:
+        results.append({
+            'type': 'Dispositivo',
+            'icon': 'fas fa-network-wired',
+            'title': dev.name or 'Dispositivo',
+            'subtitle': f'IP: {dev.ip or "—"} · {dev.type or dev.survey.name}',
+            'url': reverse('surveydevice_list', args=[dev.survey.set.group.slug, dev.survey.set.slug, dev.survey.slug]),
+        })
+
+    for ws in SurveyWorkStation.objects.filter(survey__set__group__members=user).filter(Q(name__icontains=q) | Q(user__icontains=q) | Q(windows_username__icontains=q)).select_related('survey__set__group')[:4]:
+        results.append({
+            'type': 'Puesto (PC)',
+            'icon': 'fas fa-desktop',
+            'title': ws.name,
+            'subtitle': f'Usuario: {ws.user or ws.windows_username or "—"} · {ws.survey.name}',
+            'url': reverse('surveyworkstation_list', args=[ws.survey.set.group.slug, ws.survey.set.slug, ws.survey.slug]),
+        })
+
+    return JsonResponse({'results': results[:20]})
 
 # Groups
 
@@ -423,7 +610,7 @@ class BackupUpdate(UpdateView):
     template_name_suffix = '_update_form'
 
     def get_queryset(self):
-        return Survey.objects.filter(set__group__members=self.request.user)
+        return Backup.objects.filter(set__group__members=self.request.user)
 
     def get_object(self, queryset=None):
         if queryset is None:

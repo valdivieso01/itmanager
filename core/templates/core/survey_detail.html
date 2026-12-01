@@ -44,7 +44,10 @@
                         <small class="text-muted">Relevamiento Técnico — {{survey.company|default:survey.set.name}}</small>
                     </div>
                 </div>
-                <div>
+                <div class="no-print">
+                    <button type="button" class="btn btn-outline-primary btn-sm mr-1" onclick="window.print()" title="Imprimir / Exportar PDF">
+                        <i class="fas fa-file-pdf mr-1"></i> Imprimir / PDF
+                    </button>
                     <button type="button" class="btn btn-outline-dark btn-sm mr-1" data-toggle="modal" data-target=".bs-example-modal-sm" title="Código QR">
                         <i class="fas fa-qrcode mr-1"></i> QR
                     </button>
@@ -241,8 +244,61 @@
             </div>
         </div>
 
+        <!-- Full Printable Inventory Report (Visible when printing / saving as PDF) -->
+        <div class="d-none d-print-block mt-4">
+            <h5 class="font-weight-bold border-bottom pb-2 mb-3">Detalle de Inventario Relevado</h5>
+
+            {% if survey.surveyserver_set.all %}
+            <h6 class="font-weight-bold mt-3">Servidores ({{ survey.surveyserver_set.count }})</h6>
+            <table class="table table-sm table-bordered small">
+                <thead><tr><th>Nombre</th><th>IP</th><th>Conexión</th><th>Usuario</th><th>Servicios</th></tr></thead>
+                <tbody>
+                    {% for s in survey.surveyserver_set.all %}
+                    <tr><td>{{s.name}}</td><td>{{s.ip|default:"—"}}</td><td>{{s.connection|default:"—"}}</td><td>{{s.username|default:"—"}}</td><td>{{s.services|default:"—"}}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if survey.surveydevice_set.all %}
+            <h6 class="font-weight-bold mt-3">Dispositivos de Red ({{ survey.surveydevice_set.count }})</h6>
+            <table class="table table-sm table-bordered small">
+                <thead><tr><th>Nombre</th><th>Tipo</th><th>IP</th><th>Conexión</th><th>Usuario</th></tr></thead>
+                <tbody>
+                    {% for d in survey.surveydevice_set.all %}
+                    <tr><td>{{d.name}}</td><td>{{d.type|default:"—"}}</td><td>{{d.ip|default:"—"}}</td><td>{{d.connection|default:"—"}}</td><td>{{d.username|default:"—"}}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if survey.surveyworkstation_set.all %}
+            <h6 class="font-weight-bold mt-3">Puestos de Trabajo ({{ survey.surveyworkstation_set.count }})</h6>
+            <table class="table table-sm table-bordered small">
+                <thead><tr><th>Equipo</th><th>Usuario</th><th>Cargo</th><th>Usuario Win</th><th>SO</th></tr></thead>
+                <tbody>
+                    {% for w in survey.surveyworkstation_set.all %}
+                    <tr><td>{{w.name}}</td><td>{{w.user|default:"—"}}</td><td>{{w.charge|default:"—"}}</td><td>{{w.windows_username|default:"—"}}</td><td>{{w.windows_version|default:"—"}}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if survey.surveyuser_set.all %}
+            <h6 class="font-weight-bold mt-3">Usuarios ({{ survey.surveyuser_set.count }})</h6>
+            <table class="table table-sm table-bordered small">
+                <thead><tr><th>Nombre</th><th>Departamento</th><th>Cargo</th><th>Email</th><th>Teléfono</th></tr></thead>
+                <tbody>
+                    {% for u in survey.surveyuser_set.all %}
+                    <tr><td>{{u.full_name}}</td><td>{{u.Department|default:"—"}}</td><td>{{u.job_title|default:"—"}}</td><td>{{u.email|default:"—"}}</td><td>{{u.phone_number|default:"—"}}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+
         <!-- Floating Action Button -->
-        <div id="container-floating">
+        <div id="container-floating" class="no-print">
           <div class="nd4 nds" data-toggle="tooltip" data-placement="left" title="Agregar Usuario">
               <p class="letter"><a style="text-decoration:none;color:white" href="{% url 'surveyuser_create' survey.set.group.name|slugify survey.set.name|slugify survey.name|slugify %}"><i class="fa fa-user"></i></a></p>
           </div>

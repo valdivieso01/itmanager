@@ -127,10 +127,14 @@ class KeyList(ListView):
     model = Key
 
     def get_queryset(self):
-        if self.request.GET:
-            return  Key.objects.filter(profile__user=self.request.user, name__icontains=self.request.GET['q'])
-        else:
-            return  Key.objects.filter(profile__user=self.request.user)
+        qs = Key.objects.filter(profile__user=self.request.user)
+        q = self.request.GET.get('q', '').strip()
+        cat = self.request.GET.get('cat', '').strip()
+        if q:
+            qs = qs.filter(name__icontains=q)
+        if cat:
+            qs = qs.filter(category=cat)
+        return qs
 
 
 class KeyCreate(CreateView):
@@ -327,7 +331,7 @@ class GuideUpdate(UpdateView):
     template_name_suffix = '_update_form'
 
     def get_queryset(self):
-        return Note.objects.filter(profile__user=self.request.user)
+        return Guide.objects.filter(profile__user=self.request.user)
 
     def get_object(self, queryset=None):
         if queryset is None:
