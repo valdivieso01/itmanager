@@ -78,6 +78,24 @@ class ProfileUpdate(UpdateView):
         profile, created = Profile.objects.get_or_create(user=self.request.user)
         return profile
 
+    def form_valid(self, form):
+        user = self.request.user
+        first_name = self.request.POST.get('first_name')
+        last_name = self.request.POST.get('last_name')
+        changed = False
+        if first_name is not None and user.first_name != first_name.strip():
+            user.first_name = first_name.strip()
+            changed = True
+        if last_name is not None and user.last_name != last_name.strip():
+            user.last_name = last_name.strip()
+            changed = True
+        if changed:
+            user.save(update_fields=['first_name', 'last_name'])
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('profile') + '?updated'
+
 
 class EmailUpdate(UpdateView):
     form_class = EmailForm

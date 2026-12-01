@@ -1,45 +1,103 @@
 {% extends 'core/base.html' %}
 {% load static %}
+{% block title %}Mi Perfil | IT Manager{% endblock %}
+
 {% block content %}
-<style>.errorlist{color:red;} label{display:none}</style>
 <main role="main">
-  <div class="container-fluid">
-      <ol class="breadcrumb breadcrumb-right-arrow">
-          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'profiles:list' %}"></a>Profile</li>
-          <li class="breadcrumb-item active">{{request.user.profile.user}}</li>
-      </ol>
-      <div class="row mt-3">
-          <div class="col-md-9 mx-auto mb-5">
-              <form action="" method="post" enctype="multipart/form-data">{% csrf_token %}
-                  <div class="row">
-                      <div class="col-md-2 col-lg-3 text-center">
-                          {% if request.user.profile.avatar %}
-                          <img src="{{request.user.profile.avatar.url}}" class="img-fluid center-block">
-                          <p class="mt-1 mb-0">Clean? <input type="checkbox" id="avatar-clear" name="avatar-clear" /></p>
-                          {% else %}
-                          <img src="{% static 'registration/img/no-avatar.jpg' %}" class="img-fluid">
-                          {% endif %}
-                      </div>
-                      <div class="col-md-10 col-lg-9">
-                          <h3 class="mt-3">{{request.user.profile.user}}</h3>
-                          <p class="mt-3">Email</p>
-                          <input type="email" name="email" value="{{request.user.email}}" class="form-control mt-3" id="id_email" readonly>
-                          <p class="mt-3">Birthday</p>
-                          <input type="text" value="{{request.user.profile.birthday}}" class="form-control mt-3" readonly>
-                          <input type="date" name="birthday" onload="{{request.user.profile.birthday}}" value="{{request.user.profile.birthday}}" class="form-control mt-3" id="id_birthday">
-                          <p class="mt-3">Job</p>
-                          <input type="text" name="job" value="{{request.user.profile.job}}" class="form-control mt-3"  id="id_job" placeholder="job">
-                          <p class="mt-3">Avatar</p>
-                          <input type="file" name="avatar" class="form-control-file mt-3" id="id_avatar">
-                          <p class="mt-3"><a href="{% url 'profile_email' %}">Edit email</a></p>
-                          <p class="mt-3"><a href="{% url 'password_change' %}">Edit password</a></p>
-                          <input type="submit" class="btn btn-primary btn-block mt-3" value="Update">
-                      </div>
-                  </div>
-              </form>
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item active">Mi Perfil</li>
+    </ol>
+
+    {% if 'updated' in request.GET %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> Perfil actualizado exitosamente.
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+          <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 font-weight-bold text-dark"><i class="fas fa-user-circle text-primary mr-2"></i>Configuración de Mi Perfil</h5>
+            <span class="badge badge-pill kpi-badge">{% if request.user.is_superuser %}Administrador{% else %}Operador TI{% endif %}</span>
           </div>
+          <div class="card-body p-4">
+            <form action="" method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="row">
+                <div class="col-md-4 text-center mb-4 mb-md-0 border-right">
+                  {% if request.user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}" width="130" height="130" class="rounded-circle shadow-sm mb-3" style="object-fit: cover; border: 4px solid #2563eb;" alt="{{ request.user.username }}">
+                    <div class="custom-control custom-checkbox small mb-3">
+                      <input type="checkbox" class="custom-control-input" id="avatar-clear" name="avatar-clear">
+                      <label class="custom-control-label text-muted" for="avatar-clear">Quitar avatar actual</label>
+                    </div>
+                  {% else %}
+                    <img src="{% static 'registration/img/no-avatar.jpg' %}" width="130" height="130" class="rounded-circle shadow-sm mb-3" style="object-fit: cover; border: 4px solid #e2e8f0;" alt="{{ request.user.username }}">
+                  {% endif %}
+                  <div class="form-group text-left px-2">
+                    <label for="id_avatar" class="small font-weight-bold text-muted">Cambiar foto</label>
+                    <input type="file" name="avatar" class="form-control-file small" id="id_avatar" accept="image/*">
+                  </div>
+                  <hr>
+                  <div class="d-flex flex-column px-2">
+                    <a href="{% url 'profile_email' %}" class="btn btn-sm btn-outline-primary mb-2">
+                      <i class="fas fa-envelope mr-1"></i> Cambiar Correo
+                    </a>
+                    <a href="{% url 'password_change' %}" class="btn btn-sm btn-outline-secondary">
+                      <i class="fas fa-key mr-1"></i> Cambiar Contraseña
+                    </a>
+                  </div>
+                </div>
+
+                <div class="col-md-8 pl-md-4">
+                  <div class="form-row">
+                    <div class="form-group col-sm-6">
+                      <label for="id_first_name" class="small font-weight-bold text-muted">Nombre</label>
+                      <input type="text" name="first_name" value="{{ request.user.first_name }}" class="form-control" id="id_first_name" placeholder="Tu nombre">
+                    </div>
+                    <div class="form-group col-sm-6">
+                      <label for="id_last_name" class="small font-weight-bold text-muted">Apellido</label>
+                      <input type="text" name="last_name" value="{{ request.user.last_name }}" class="form-control" id="id_last_name" placeholder="Tu apellido">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="small font-weight-bold text-muted">Usuario</label>
+                    <input type="text" value="{{ request.user.username }}" class="form-control" readonly>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="small font-weight-bold text-muted">Correo electrónico</label>
+                    <input type="email" value="{{ request.user.email }}" class="form-control" readonly>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group col-sm-6">
+                      <label for="id_job" class="small font-weight-bold text-muted">Cargo / Puesto</label>
+                      <input type="text" name="job" value="{{ request.user.profile.job|default:'' }}" class="form-control" id="id_job" placeholder="Ej: SysAdmin, Soporte TI">
+                    </div>
+                    <div class="form-group col-sm-6">
+                      <label for="id_birthday" class="small font-weight-bold text-muted">Fecha de nacimiento</label>
+                      <input type="date" name="birthday" value="{{ request.user.profile.birthday|date:'Y-m-d' }}" class="form-control" id="id_birthday">
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <button type="submit" class="btn btn-primary px-4">
+                      <i class="fas fa-save mr-1"></i> Guardar Cambios
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
+    </div>
   </div>
 </main>
 {% endblock %}

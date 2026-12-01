@@ -1,96 +1,97 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block content %}
+{% block title %}Perfiles del Equipo | IT Manager{% endblock %}
 
+{% block content %}
 <main role="main">
-  <div class="container">
-      <ol class="breadcrumb breadcrumb-right-arrow">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-        <li class="breadcrumb-item active">Profiles</li>
-      </ol>
-      <div class="row justify-content-center">
-          <div class="col-md">
-              <form class="" method="GET" action="">
-                <div class="row">
-                    <div class="col input-group">
-                        <input class="form-control" type="text" placeholder="Search user" name="q" value="{{ request.GET.q }}">
-                        <button class="btn btn-primary" type="submit" value="Search"><i class="fas fa-search"></i></button>
-                    </div>
-                </div>
-              </form>
-          </div>
-      </div>
-      <div class="row mt-3">
-        {% if request.GET.q != blanck %}
-          {% for profile in profile_list %}
-            {% if request.GET.q in profile.user.username %}
-                <div class="col-md mt-2 mb-3 ">
-                  <div class="row p-1">
-                    <div class="col-md-12 text-center">
-                        {% if profile.avatar %}
-                          <img src="{{profile.avatar.url}}" width="200" height="200" class="rounded-circle">
-                        {% else %}
-                          <img src="{% static 'registration/img/no-avatar.jpg' %}" width="200" height="200" class="rounded-circle">
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+        <li class="breadcrumb-item active">Perfiles del Equipo</li>
+    </ol>
+
+    <div class="row justify-content-between align-items-center mb-4">
+        <div class="col-md-7 col-lg-6">
+            <form method="GET" action="">
+                <div class="input-group shadow-sm">
+                    <input class="form-control" type="text" placeholder="Buscar por usuario o nombre..." name="q" value="{{ request.GET.q }}">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-search mr-1"></i> Buscar</button>
+                        {% if request.GET.q %}
+                            <a href="{% url 'profiles:list' %}" class="btn btn-outline-secondary">Limpiar</a>
                         {% endif %}
-                        <p class="profile-data">
-                          <br><b>{{profile.user|truncatechars:"16"}}</b><br>
-                          <a href="{% url 'profiles:detail' profile.user %}">View</a>
-                        </p>
                     </div>
-                  </div>
                 </div>
-              {% endif %}
-          {% endfor %}
-        {% else %}
-          {% for profile in profile_list %}
-            <div class="col-md mt-2 mb-3 ">
-              <div class="row p-1">
-                <div class="col-md-12 text-center">
-                  {% if profile.avatar %}
-                    <img src="{{profile.avatar.url}}" width="200" height="200" class="rounded-circle">
-                  {% else %}
-                    <img src="{% static 'registration/img/no-avatar.jpg' %}" width="200" height="200" class="rounded-circle">
-                  {% endif %}
-                  <p class="profile-data">
-                    <br><b>{{profile.user|truncatechars:"16"}}</b><br>
-                    <a href="{% url 'profiles:detail' profile.user %}">View</a>
-                  </p>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for profile in profile_list %}
+            {% if not request.GET.q or request.GET.q|lower in profile.user.username|lower or request.GET.q|lower in profile.user.get_full_name|lower %}
+            <div class="col-sm-6 col-md-4 col-xl-3 mb-4">
+                <div class="card h-100 shadow-sm border-0 text-center p-4">
+                    <div class="mb-3">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" width="88" height="88" class="rounded-circle shadow-sm" style="object-fit: cover; border: 3px solid #2563eb;" alt="{{ profile.user.username }}">
+                        {% else %}
+                            <img src="{% static 'registration/img/no-avatar.jpg' %}" width="88" height="88" class="rounded-circle shadow-sm" style="object-fit: cover; border: 3px solid #e2e8f0;" alt="{{ profile.user.username }}">
+                        {% endif %}
+                    </div>
+                    <h6 class="font-weight-bold text-dark mb-1 title-cut">{{ profile.user.get_full_name|default:profile.user.username }}</h6>
+                    <div class="small text-muted mb-2">@{{ profile.user.username }}</div>
+                    <div class="mb-3">
+                        <span class="badge badge-pill kpi-badge">
+                            {% if profile.user.is_superuser %}Administrador{% else %}Operador TI{% endif %}
+                        </span>
+                        {% if profile.job %}
+                            <div class="small text-muted mt-1 title-cut">{{ profile.job }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-auto d-flex justify-content-center">
+                        <a href="{% url 'profiles:detail' profile.user.username %}" class="btn btn-sm btn-outline-primary flex-fill mr-1">
+                            <i class="fas fa-user mr-1"></i> Ver
+                        </a>
+                        {% if request.user != profile.user %}
+                        <a href="{% url 'messenger:start' profile.user.username %}" class="btn btn-sm btn-primary flex-fill ml-1" title="Enviar mensaje">
+                            <i class="fas fa-comment-dots mr-1"></i> Chat
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
-              </div>
             </div>
+            {% endif %}
+        {% empty %}
+            <div class="col-12">
+                <div class="card p-5 text-center text-muted">
+                    <i class="fas fa-address-book fa-3x mb-3 text-secondary"></i>
+                    <p class="mb-0">No hay perfiles disponibles.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav aria-label="Paginación" class="mt-2 mb-4">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+          {% endif %}
+          {% for i in paginator.page_range %}
+            <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+              <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+            </li>
           {% endfor %}
-        {% endif %}
-      </div>
-      <!-- Menú de paginación -->
-      {% if is_paginated %}
-        <nav aria-label="Page navigation" class=" mb-5">
-          <ul class="pagination justify-content-center">
-            {% if page_obj.has_previous %}
-              <li class="page-item ">
-                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
-              </li>
-            {% else %}
-              <li class="page-item disabled">
-                <a class="page-link" href="#" tabindex="-1">&laquo;</a>
-              </li>
-            {% endif %}
-            {% for i in paginator.page_range %}
-              <li class="page-item {% if page_obj.number == i %}active{% endif %}">
-                <a class="page-link" href="?page={{ i }}">{{ i }}</a>
-              </li>
-            {% endfor %}
-            {% if page_obj.has_next %}
-              <li class="page-item ">
-                <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
-              </li>
-            {% else %}
-              <li class="page-item disabled">
-                <a class="page-link" href="#" tabindex="-1">&raquo;</a>
-              </li>
-            {% endif %}
-          </ul>
-        </nav>
-      {% endif %}
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
   </div>
 </main>
 {% endblock %}
