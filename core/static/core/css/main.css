@@ -680,11 +680,13 @@ body {
 }
 
 .sidebar-wrapper .sidebar-menu ul li a {
-  display: inline-block;
+  display: flex;
+  align-items: center;
   width: 100%;
   text-decoration: none;
   position: relative;
-  padding: 8px 30px 8px 20px;
+  padding: 8px 16px 8px 20px;
+  white-space: nowrap;
 }
 
 .sidebar-wrapper .sidebar-menu ul li a > i {
@@ -695,6 +697,7 @@ body {
   line-height: 30px;
   text-align: center;
   border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .navbar-user-pill {
