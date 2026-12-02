@@ -5,6 +5,8 @@ Generated for IT Manager - Sistema de Gestión de Documentación y Activos TI.
 Configured for reproducible development, containerized production, and turnkey Vercel deployment.
 """
 
+import base64
+import hashlib
 import os
 import dj_database_url
 
@@ -20,11 +22,23 @@ SECRET_KEY = os.environ.get(
     'django-insecure-itmanager-default-dev-key-change-in-production-1234567890'
 )
 
+
+def _resolve_fernet_key():
+    default_key = 'Ew3agqdDqKSwtEGoOfritlB_q_Hf4Cv0WhIgxKFW5_B='
+    raw = os.environ.get('FIELD_ENCRYPTION_KEY', '').strip().strip('"').strip("'")
+    if not raw:
+        return default_key
+    try:
+        if len(base64.urlsafe_b64decode(raw.encode('utf-8'))) == 32:
+            return raw
+    except Exception:
+        pass
+    # Si el usuario definió una frase o clave no-base64 en Vercel, derivar una clave Fernet válida de 32 bytes
+    return base64.urlsafe_b64encode(hashlib.sha256(raw.encode('utf-8')).digest()).decode('utf-8')
+
+
 # Clave Fernet de 32 bytes para cifrado de campos en base de datos (django-encrypted-model-fields)
-FIELD_ENCRYPTION_KEY = os.environ.get(
-    'FIELD_ENCRYPTION_KEY',
-    'Ew3agqdDqKSwtEGoOfritlB_q_Hf4Cv0WhIgxKFW5_B='
-)
+FIELD_ENCRYPTION_KEY = _resolve_fernet_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True' if not IS_VERCEL else 'False').lower() in ('true', '1', 't')
