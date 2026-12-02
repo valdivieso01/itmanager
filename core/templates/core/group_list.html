@@ -5,15 +5,16 @@
 {% block content %}
 <main role="main">
   <div class="container-fluid px-lg-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <ol class="breadcrumb shadow-sm mb-0 flex-grow-1 mr-3">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Home</a></li>
-            <li class="breadcrumb-item active">Grupos & Infraestructura</li>
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+            <li class="breadcrumb-item active">Grupos / Clientes</li>
         </ol>
         <a href="{% url 'group_create' %}" class="btn btn-primary shadow-sm">
             <i class="fas fa-plus mr-1"></i> Nuevo Grupo
         </a>
     </div>
+    <p class="text-muted small mb-4">Clientes, empresas o áreas compartidas con tu equipo. Cada grupo contiene <strong>Conjuntos</strong> con credenciales, guías, backups y relevamientos.</p>
 
     {% if 'created' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -62,9 +63,17 @@
                             <img src="{% static 'core/img/group-icon.png' %}" width="110" height="110" class="rounded-circle shadow-sm" style="object-fit: cover;" alt="{{group.name}}">
                         {% endif %}
                     </a>
-                    <p class="card-text text-muted small text-center mb-0 px-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    <p class="card-text text-muted small text-center mb-3 px-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                         {{group.description|default:"Sin descripción"}}
                     </p>
+                    <div class="d-flex justify-content-center flex-wrap">
+                        <span class="badge badge-pill kpi-badge mr-1 mb-1">
+                            <i class="fas fa-cubes mr-1"></i>{{ group.set_set.count }} conjunto{{ group.set_set.count|pluralize:"s" }}
+                        </span>
+                        <span class="badge badge-pill kpi-badge mb-1">
+                            <i class="fas fa-users mr-1"></i>{{ group.members.count }} miembro{{ group.members.count|pluralize:"s" }}
+                        </span>
+                    </div>
                 </div>
                 <div class="card-footer bg-white border-top-0 pt-0 pb-3 text-center">
                     <a href="{% url 'group_detail' group.name|slugify %}" class="btn btn-sm btn-outline-primary btn-block">
