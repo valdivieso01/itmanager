@@ -114,7 +114,7 @@
                                     <small class="text-muted">
                                         Vence: <strong>{{ item.due_date|date:"d/m/Y" }}</strong>
                                         {% if item.provider %} · {{ item.provider }}{% endif %}
-                                        {% if item.group %} · Grupo: {{ item.group.name }}{% endif %}
+                                        {% if item.group %} · Espacio: {{ item.group.name }}{% endif %}
                                         {% if item.cost %} · {{ item.cost }}{% endif %}
                                     </small>
                                 </div>

@@ -333,7 +333,7 @@ class ExpirationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if user is not None:
             self.fields['group'].queryset = Group.objects.filter(members=user)
-        self.fields['group'].empty_label = '— Sin grupo asociado —'
+        self.fields['group'].empty_label = '— Sin espacio asociado —'
         self.helper = FormHelper()
         self.helper.form_method = 'post'
         self.helper.add_input(Submit('submit', 'Guardar'))
@@ -359,7 +359,7 @@ class IncidentForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if user is not None:
             self.fields['group'].queryset = Group.objects.filter(members=user)
-        self.fields['group'].empty_label = '— General / Sin grupo —'
+        self.fields['group'].empty_label = '— General / Sin espacio —'
         self.fields['assigned_to'].empty_label = '— Sin asignar —'
         self.helper = FormHelper()
         self.helper.form_method = 'post'

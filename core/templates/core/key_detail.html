@@ -3,14 +3,14 @@
 {% load qr_code %}
 {% load crispy_forms_tags %}
 {% load core_tags %}
-{% block title %}{{key.name}} | Credencial de Grupo{% endblock %}
+{% block title %}{{key.name}} | Credencial de Espacio{% endblock %}
 
 {% block content %}
 <main role="main">
     <div class="container-fluid px-lg-4">
         <ol class="breadcrumb shadow-sm mb-4">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Home</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Grupos</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Espacios de Trabajo</a></li>
             <li class="breadcrumb-item"><a href="{% url 'group_detail' key.set.group.name|slugify %}">{{key.set.group.name}}</a></li>
             <li class="breadcrumb-item"><a href="{% url 'set_detail' key.set.group.name|slugify key.set.name|slugify %}">{{key.set.name}}</a></li>
             <li class="breadcrumb-item active">{{key.name}}</li>
@@ -27,7 +27,7 @@
                             {{key.name}}
                             <span class="badge badge-pill kpi-badge ml-2 align-middle" style="font-size: 0.75rem;">{{ key.get_category_display }}</span>
                         </h3>
-                        <small class="text-muted">Entorno: {{key.set.name}} ({{key.set.group.name}})</small>
+                        <small class="text-muted">Carpeta: {{key.set.name}} ({{key.set.group.name}})</small>
                     </div>
                 </div>
                 <div>
