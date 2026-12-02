@@ -83,7 +83,7 @@
             <div class="card shadow-sm">
                 <div class="card-header py-2"><strong><i class="fas fa-info-circle text-primary mr-2"></i>Detalles y Trazabilidad</strong></div>
                 <div class="card-body small">
-                    <div class="mb-2"><strong>Grupo / Cliente:</strong> {{ incident.group.name|default:"General" }}</div>
+                    <div class="mb-2"><strong>Espacio de Trabajo:</strong> {{ incident.group.name|default:"General" }}</div>
                     <div class="mb-2"><strong>Asignado a:</strong> {{ incident.assigned_to.username|default:"Sin asignar" }}</div>
                     <div class="mb-2"><strong>Reportado por:</strong> {{ incident.created_by.username|default:"—" }}</div>
                     <div class="mb-2"><strong>Fecha de creación:</strong> {{ incident.created_at|date:"d/m/Y H:i" }}</div>

@@ -9,7 +9,7 @@
   <div class="container-fluid px-lg-4">
     <ol class="breadcrumb shadow-sm mb-4">
         <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Grupos</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Espacios de Trabajo</a></li>
         <li class="breadcrumb-item"><a href="{% url 'group_detail' backup.set.group.name|slugify %}">{{backup.set.group.name}}</a></li>
         <li class="breadcrumb-item"><a href="{% url 'set_detail' backup.set.group.name|slugify backup.set.name|slugify %}">{{backup.set.name}}</a></li>
         <li class="breadcrumb-item active">{{backup.name}}</li>

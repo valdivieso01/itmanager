@@ -106,7 +106,7 @@
                                         </h6>
                                     </a>
                                     <small class="text-muted">
-                                        {% if inc.group %}Grupo: <strong>{{ inc.group.name }}</strong> · {% endif %}
+                                        {% if inc.group %}Espacio: <strong>{{ inc.group.name }}</strong> · {% endif %}
                                         {% if inc.assigned_to %}Asignado a: {{ inc.assigned_to.username }} · {% endif %}
                                         Creado hace {{ inc.created_at|timesince }}
                                     </small>

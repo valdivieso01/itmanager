@@ -115,19 +115,19 @@ def global_search(request):
 
     for grp in Group.objects.filter(members=user).filter(Q(name__icontains=q) | Q(description__icontains=q))[:5]:
         results.append({
-            'type': 'Grupo',
-            'icon': 'fas fa-users-cog',
+            'type': 'Espacio',
+            'icon': 'fas fa-layer-group',
             'title': grp.name,
-            'subtitle': grp.description or 'Grupo de infraestructura',
+            'subtitle': grp.description or 'Espacio de trabajo compartido',
             'url': reverse('group_detail', args=[grp.slug]),
         })
 
     for s in Set.objects.filter(group__members=user).filter(Q(name__icontains=q) | Q(description__icontains=q)).select_related('group')[:5]:
         results.append({
-            'type': 'Entorno',
-            'icon': 'fas fa-cubes',
+            'type': 'Carpeta',
+            'icon': 'fas fa-folder-open',
             'title': s.name,
-            'subtitle': f'Grupo: {s.group.name}',
+            'subtitle': f'Espacio: {s.group.name}',
             'url': reverse('set_detail', args=[s.group.slug, s.slug]),
         })
 

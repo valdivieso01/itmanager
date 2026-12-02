@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}Grupos & Infraestructura | IT Manager{% endblock %}
+{% block title %}Espacios de Trabajo | IT Manager{% endblock %}
 
 {% block content %}
 <main role="main">
@@ -8,27 +8,27 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <ol class="breadcrumb shadow-sm mb-0 flex-grow-1 mr-3">
             <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
-            <li class="breadcrumb-item active">Grupos / Clientes</li>
+            <li class="breadcrumb-item active">Espacios de Trabajo</li>
         </ol>
         <a href="{% url 'group_create' %}" class="btn btn-primary shadow-sm">
-            <i class="fas fa-plus mr-1"></i> Nuevo Grupo
+            <i class="fas fa-plus mr-1"></i> Nuevo Espacio
         </a>
     </div>
-    <p class="text-muted small mb-4">Clientes, empresas o áreas compartidas con tu equipo. Cada grupo contiene <strong>Entornos</strong> con credenciales, guías, backups y relevamientos.</p>
+    <p class="text-muted small mb-4">Espacios compartidos con tu equipo (clientes, sedes o áreas). Cada espacio se organiza en <strong>Carpetas</strong> con credenciales, guías, backups y relevamientos.</p>
 
     {% if 'created' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Grupo creado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Espacio creado exitosamente.
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     {% elif 'deleted' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Grupo eliminado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Espacio eliminado exitosamente.
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     {% elif 'edited' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Grupo editado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Espacio editado exitosamente.
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     {% endif %}
@@ -68,7 +68,7 @@
                     </p>
                     <div class="d-flex justify-content-center flex-wrap">
                         <span class="badge badge-pill kpi-badge mr-1 mb-1">
-                            <i class="fas fa-cubes mr-1"></i>{{ group.set_set.count }} entorno{{ group.set_set.count|pluralize:"s" }}
+                            <i class="fas fa-folder mr-1"></i>{{ group.set_set.count }} carpeta{{ group.set_set.count|pluralize:"s" }}
                         </span>
                         <span class="badge badge-pill kpi-badge mb-1">
                             <i class="fas fa-users mr-1"></i>{{ group.members.count }} miembro{{ group.members.count|pluralize:"s" }}
@@ -77,7 +77,7 @@
                 </div>
                 <div class="card-footer bg-white border-top-0 pt-0 pb-3 text-center">
                     <a href="{% url 'group_detail' group.name|slugify %}" class="btn btn-sm btn-outline-primary btn-block">
-                        Explorar Entornos & Relevamientos <i class="fas fa-arrow-right ml-1"></i>
+                        Abrir Carpetas <i class="fas fa-arrow-right ml-1"></i>
                     </a>
                 </div>
             </div>
@@ -86,11 +86,11 @@
         <div class="col-12">
             <div class="card p-5 text-center text-muted">
                 <i class="fas fa-layer-group fa-3x mb-3 text-secondary"></i>
-                <h5 class="font-weight-bold">No hay grupos creados</h5>
-                <p class="mb-3">Comienza creando tu primer grupo de infraestructura.</p>
+                <h5 class="font-weight-bold">No hay espacios de trabajo creados</h5>
+                <p class="mb-3">Comienza creando tu primer espacio de trabajo compartido.</p>
                 <div>
                     <a href="{% url 'group_create' %}" class="btn btn-primary btn-sm px-3">
-                        <i class="fas fa-plus mr-1"></i> Crear Primer Grupo
+                        <i class="fas fa-plus mr-1"></i> Crear Primer Espacio
                     </a>
                 </div>
             </div>
@@ -99,7 +99,7 @@
     </div>
 
     <!-- Direct 1-Click Floating Action Button -->
-    <a id="floating-button" href="{% url 'group_create' %}" data-toggle="tooltip" data-placement="left" title="Nuevo Grupo" style="text-decoration: none;">
+    <a id="floating-button" href="{% url 'group_create' %}" data-toggle="tooltip" data-placement="left" title="Nuevo Espacio" style="text-decoration: none;">
         <span class="plus"><i class="fas fa-plus" style="font-size: 22px;"></i></span>
     </a>
   </div>

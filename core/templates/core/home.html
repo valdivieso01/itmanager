@@ -33,23 +33,23 @@
 
     <!-- Feature Cards Grid -->
     <div class="row">
-        <!-- Grupos y Relevamientos -->
+        <!-- Espacios de Trabajo -->
         <div class="col-md-6 col-xl-4 mb-4">
             <a href="{% url 'group_list' %}" class="dashboard-card shadow-sm">
                 <div>
                     <div class="d-flex justify-content-between align-items-start">
                         <div class="dashboard-icon icon-blue">
-                            <i class="fas fa-users-cog"></i>
+                            <i class="fas fa-layer-group"></i>
                         </div>
-                        <span class="badge badge-pill kpi-badge">{{ kpi_groups }} grupo{{ kpi_groups|pluralize:"s" }} · {{ kpi_assets }} activo{{ kpi_assets|pluralize:"s" }}</span>
+                        <span class="badge badge-pill kpi-badge">{{ kpi_groups }} espacio{{ kpi_groups|pluralize:"s" }} · {{ kpi_assets }} activo{{ kpi_assets|pluralize:"s" }}</span>
                     </div>
-                    <h5 class="font-weight-bold text-dark mb-2">Grupos & Infraestructura</h5>
+                    <h5 class="font-weight-bold text-dark mb-2">Espacios de Trabajo</h5>
                     <p class="text-muted small mb-3">
-                        Administración de áreas, servidores, estaciones de trabajo y relevamientos técnicos por sector.
+                        Espacios compartidos con carpetas de credenciales, guías, backups y relevamientos de infraestructura.
                     </p>
                 </div>
                 <div class="d-flex align-items-center text-primary font-weight-bold small">
-                    <span>Gestionar Grupos</span>
+                    <span>Explorar Espacios</span>
                     <i class="fas fa-arrow-right ml-2"></i>
                 </div>
             </a>
