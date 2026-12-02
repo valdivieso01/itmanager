@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}{{group.name}} | Conjuntos IT Manager{% endblock %}
+{% block title %}{{group.name}} | Entornos IT Manager{% endblock %}
 
 {% block content %}
 <main role="main">
@@ -13,17 +13,17 @@
 
     {% if 'edited' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Conjunto editado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Entorno editado exitosamente.
             <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
         </div>
     {% elif 'deleted' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Conjunto eliminado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Entorno eliminado exitosamente.
             <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
         </div>
     {% elif 'created' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle mr-2"></i> Conjunto creado exitosamente.
+            <i class="fas fa-check-circle mr-2"></i> Entorno creado exitosamente.
             <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
         </div>
     {% endif %}
@@ -36,7 +36,7 @@
                 </span>
                 <div>
                     <h3 class="font-weight-bold text-dark mb-0">{{group.name}}</h3>
-                    <small class="text-muted d-block">{{group.description|default:"Conjuntos de sistemas y equipos del grupo"}}</small>
+                    <small class="text-muted d-block">{{group.description|default:"Entornos de sistemas y equipos del grupo"}}</small>
                     <div class="mt-2 d-flex flex-wrap align-items-center">
                         <span class="small text-muted mr-2"><i class="fas fa-users mr-1"></i>Miembros con acceso:</span>
                         {% for member in group.members.all %}
@@ -49,7 +49,7 @@
             </div>
             <div>
                 <a href="{% url 'set_create' group.name|slugify %}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus mr-1"></i> Nuevo Conjunto (Set)
+                    <i class="fas fa-plus mr-1"></i> Nuevo Entorno
                 </a>
             </div>
         </div>
@@ -59,7 +59,7 @@
         <div class="col-md-8 col-lg-6">
             <form method="GET" action="">
                 <div class="input-group shadow-sm">
-                    <input class="form-control" type="text" placeholder="Buscar conjuntos en {{group.name}}..." name="q" value="{{ request.GET.q }}">
+                    <input class="form-control" type="text" placeholder="Buscar entornos en {{group.name}}..." name="q" value="{{ request.GET.q }}">
                     <div class="input-group-append">
                         <button class="btn btn-primary" type="submit"><i class="fas fa-search mr-1"></i> Buscar</button>
                     </div>
@@ -81,7 +81,7 @@
                                 </span>
                                 <div>
                                     <h6 class="mb-0 font-weight-bold text-dark">{{set.name}}</h6>
-                                    <small class="text-muted d-block">{{set.description|default:"Conjunto de recursos TI"}}</small>
+                                    <small class="text-muted d-block">{{set.description|default:"Entorno de recursos TI"}}</small>
                                     <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
                                         <span class="mr-2"><i class="fas fa-key text-primary mr-1"></i>{{ set.key_set.count }}</span>
                                         <span class="mr-2"><i class="fas fa-book text-primary mr-1"></i>{{ set.guide_set.count }}</span>
@@ -91,7 +91,7 @@
                                 </div>
                             </div>
                             <div class="col-auto">
-                                <a href="{% url 'set_detail' group.name|slugify set.name|slugify %}" class="btn btn-sm btn-outline-primary mr-1" title="Abrir Conjunto"><i class="fa fa-eye mr-1"></i> Abrir</a>
+                                <a href="{% url 'set_detail' group.name|slugify set.name|slugify %}" class="btn btn-sm btn-outline-primary mr-1" title="Abrir Entorno"><i class="fa fa-eye mr-1"></i> Abrir</a>
                                 <a href="{% url 'set_update' group.name|slugify set.name|slugify %}" class="btn btn-sm btn-outline-secondary mr-1" title="Editar"><i class="fa fa-edit"></i></a>
                                 <a href="{% url 'set_delete' group.name|slugify set.name|slugify %}" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fa fa-trash"></i></a>
                             </div>
@@ -102,11 +102,11 @@
             {% empty %}
                 <div class="card p-5 text-center text-muted">
                     <i class="fas fa-cubes fa-3x mb-3 text-secondary"></i>
-                    <h6 class="font-weight-bold">No hay conjuntos creados en este grupo</h6>
-                    <p class="small mb-3">Un conjunto (Set) agrupa credenciales, guías, backups y relevamientos de un sector o proyecto.</p>
+                    <h6 class="font-weight-bold">No hay entornos creados en este grupo</h6>
+                    <p class="small mb-3">Un entorno agrupa credenciales, guías, backups y relevamientos (ej: Producción, Casa Central, Red / Firewall).</p>
                     <div>
                         <a href="{% url 'set_create' group.name|slugify %}" class="btn btn-sm btn-primary">
-                            <i class="fas fa-plus mr-1"></i> Crear Primer Conjunto
+                            <i class="fas fa-plus mr-1"></i> Crear Primer Entorno
                         </a>
                     </div>
                 </div>
@@ -115,7 +115,7 @@
     </div>
 
     <!-- Direct 1-Click Floating Action Button -->
-    <a id="floating-button" href="{% url 'set_create' group.name|slugify %}" data-toggle="tooltip" data-placement="left" title="Nuevo Conjunto" style="text-decoration: none;">
+    <a id="floating-button" href="{% url 'set_create' group.name|slugify %}" data-toggle="tooltip" data-placement="left" title="Nuevo Entorno" style="text-decoration: none;">
         <span class="plus"><i class="fas fa-plus" style="font-size: 22px;"></i></span>
     </a>
   </div>

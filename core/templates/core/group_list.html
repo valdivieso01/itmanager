@@ -14,7 +14,7 @@
             <i class="fas fa-plus mr-1"></i> Nuevo Grupo
         </a>
     </div>
-    <p class="text-muted small mb-4">Clientes, empresas o áreas compartidas con tu equipo. Cada grupo contiene <strong>Conjuntos</strong> con credenciales, guías, backups y relevamientos.</p>
+    <p class="text-muted small mb-4">Clientes, empresas o áreas compartidas con tu equipo. Cada grupo contiene <strong>Entornos</strong> con credenciales, guías, backups y relevamientos.</p>
 
     {% if 'created' in request.GET %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -68,7 +68,7 @@
                     </p>
                     <div class="d-flex justify-content-center flex-wrap">
                         <span class="badge badge-pill kpi-badge mr-1 mb-1">
-                            <i class="fas fa-cubes mr-1"></i>{{ group.set_set.count }} conjunto{{ group.set_set.count|pluralize:"s" }}
+                            <i class="fas fa-cubes mr-1"></i>{{ group.set_set.count }} entorno{{ group.set_set.count|pluralize:"s" }}
                         </span>
                         <span class="badge badge-pill kpi-badge mb-1">
                             <i class="fas fa-users mr-1"></i>{{ group.members.count }} miembro{{ group.members.count|pluralize:"s" }}
@@ -77,7 +77,7 @@
                 </div>
                 <div class="card-footer bg-white border-top-0 pt-0 pb-3 text-center">
                     <a href="{% url 'group_detail' group.name|slugify %}" class="btn btn-sm btn-outline-primary btn-block">
-                        Explorar Conjuntos & Relevamientos <i class="fas fa-arrow-right ml-1"></i>
+                        Explorar Entornos & Relevamientos <i class="fas fa-arrow-right ml-1"></i>
                     </a>
                 </div>
             </div>
