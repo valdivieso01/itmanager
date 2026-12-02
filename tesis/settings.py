@@ -24,13 +24,15 @@ SECRET_KEY = os.environ.get(
 
 
 def _resolve_fernet_key():
-    default_key = 'Ew3agqdDqKSwtEGoOfritlB_q_Hf4Cv0WhIgxKFW5_B='
+    default_key = 'Ew3agqdDqKSwtEGoOfritlB_q_Hf4Cv0WhIgxKFW5_A='
     raw = os.environ.get('FIELD_ENCRYPTION_KEY', '').strip().strip('"').strip("'")
     if not raw:
         return default_key
     try:
-        if len(base64.urlsafe_b64decode(raw.encode('utf-8'))) == 32:
-            return raw
+        decoded = base64.urlsafe_b64decode(raw.encode('utf-8'))
+        if len(decoded) == 32:
+            # Re-codificar en base64 canónico (requerido por cryptography >= 44 / Rust base64 estricto)
+            return base64.urlsafe_b64encode(decoded).decode('utf-8')
     except Exception:
         pass
     # Si el usuario definió una frase o clave no-base64 en Vercel, derivar una clave Fernet válida de 32 bytes
