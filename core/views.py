@@ -124,7 +124,7 @@ def global_search(request):
 
     for s in Set.objects.filter(group__members=user).filter(Q(name__icontains=q) | Q(description__icontains=q)).select_related('group')[:5]:
         results.append({
-            'type': 'Conjunto',
+            'type': 'Entorno',
             'icon': 'fas fa-cubes',
             'title': s.name,
             'subtitle': f'Grupo: {s.group.name}',

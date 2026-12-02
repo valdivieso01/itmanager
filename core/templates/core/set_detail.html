@@ -16,7 +16,7 @@
 
         {% if 'edited' in request.GET %}
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle mr-2"></i> Conjunto editado exitosamente.
+                <i class="fas fa-check-circle mr-2"></i> Entorno editado exitosamente.
                 <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
             </div>
         {% elif 'deleted' in request.GET %}
@@ -26,7 +26,7 @@
             </div>
         {% elif 'created' in request.GET %}
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle mr-2"></i> Conjunto creado exitosamente.
+                <i class="fas fa-check-circle mr-2"></i> Entorno creado exitosamente.
                 <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
             </div>
         {% endif %}
@@ -41,7 +41,7 @@
                         </span>
                         <div>
                             <h3 class="font-weight-bold text-dark mb-0">{{set.name}}</h3>
-                            <p class="text-muted small mb-0">{{set.description|default:"Conjunto de recursos e infraestructura del grupo"}}</p>
+                            <p class="text-muted small mb-0">{{set.description|default:"Entorno de recursos e infraestructura del grupo"}}</p>
                         </div>
                     </div>
                 </div>
@@ -118,7 +118,7 @@
                             {% endif %}
                         {% empty %}
                             <div class="text-center py-3 text-muted">
-                                <p class="mb-2 small">No hay credenciales cargadas en este conjunto todavía.</p>
+                                <p class="mb-2 small">No hay credenciales cargadas en este entorno todavía.</p>
                                 <a href="{% url 'key_create' set.group.name|slugify set.name|slugify %}" class="btn btn-sm btn-primary">
                                     <i class="fas fa-plus mr-1"></i> Agregar Credencial
                                 </a>
@@ -161,7 +161,7 @@
                             {% endif %}
                         {% empty %}
                             <div class="text-center py-3 text-muted">
-                                <p class="mb-2 small">No hay guías técnicas en este conjunto todavía.</p>
+                                <p class="mb-2 small">No hay guías técnicas en este entorno todavía.</p>
                                 <a href="{% url 'guide_create' set.group.name|slugify set.name|slugify %}" class="btn btn-sm btn-primary">
                                     <i class="fas fa-plus mr-1"></i> Crear Guía
                                 </a>
@@ -204,7 +204,7 @@
                             {% endif %}
                         {% empty %}
                             <div class="text-center py-3 text-muted">
-                                <p class="mb-2 small">No hay registros de backup en este conjunto todavía.</p>
+                                <p class="mb-2 small">No hay registros de backup en este entorno todavía.</p>
                                 <a href="{% url 'backup_create' set.group.name|slugify set.name|slugify %}" class="btn btn-sm btn-primary">
                                     <i class="fas fa-plus mr-1"></i> Registrar Backup
                                 </a>
@@ -248,7 +248,7 @@
                             {% endif %}
                         {% empty %}
                             <div class="text-center py-3 text-muted">
-                                <p class="mb-2 small">No hay relevamientos técnicos en este conjunto todavía.</p>
+                                <p class="mb-2 small">No hay relevamientos técnicos en este entorno todavía.</p>
                                 <a href="{% url 'survey_create' set.group.name|slugify set.name|slugify %}" class="btn btn-sm btn-primary">
                                     <i class="fas fa-plus mr-1"></i> Nuevo Relevamiento
                                 </a>

@@ -13,7 +13,7 @@
     <div class="row mt-3">
       <div class="col-md-9 mx-auto">
         {% if 'edited' in request.GET %}
-          <p style="color:green;">Set edited</p>
+          <p class="text-success font-weight-bold">Entorno actualizado exitosamente.</p>
         {% endif %}
         {% crispy form %}
       </div>
