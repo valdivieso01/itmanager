@@ -36,7 +36,15 @@
                 </span>
                 <div>
                     <h3 class="font-weight-bold text-dark mb-0">{{group.name}}</h3>
-                    <small class="text-muted">{{group.description|default:"Conjuntos de sistemas y equipos del grupo"}}</small>
+                    <small class="text-muted d-block">{{group.description|default:"Conjuntos de sistemas y equipos del grupo"}}</small>
+                    <div class="mt-2 d-flex flex-wrap align-items-center">
+                        <span class="small text-muted mr-2"><i class="fas fa-users mr-1"></i>Miembros con acceso:</span>
+                        {% for member in group.members.all %}
+                            <a href="{% url 'profiles:detail' member.username %}" class="badge badge-pill kpi-badge mr-1 mb-1 text-decoration-none">
+                                {{ member.get_full_name|default:member.username }}
+                            </a>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
             <div>
@@ -73,7 +81,13 @@
                                 </span>
                                 <div>
                                     <h6 class="mb-0 font-weight-bold text-dark">{{set.name}}</h6>
-                                    <small class="text-muted">{{set.description|default:"Conjunto de recursos TI"}}</small>
+                                    <small class="text-muted d-block">{{set.description|default:"Conjunto de recursos TI"}}</small>
+                                    <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
+                                        <span class="mr-2"><i class="fas fa-key text-primary mr-1"></i>{{ set.key_set.count }}</span>
+                                        <span class="mr-2"><i class="fas fa-book text-primary mr-1"></i>{{ set.guide_set.count }}</span>
+                                        <span class="mr-2"><i class="fas fa-database text-primary mr-1"></i>{{ set.backup_set.count }}</span>
+                                        <span><i class="fas fa-clipboard-check text-primary mr-1"></i>{{ set.survey_set.count }}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-auto">
