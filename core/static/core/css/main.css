@@ -1297,6 +1297,87 @@ html.dark-mode .table-bordered th {
     border-color: #334155;
 }
 
+/* Unified Component Polish (Light & Dark Mode consistency) */
+.card {
+    border-radius: 12px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.form-control,
+.custom-select {
+    border-radius: 8px;
+}
+
+.page-link {
+    border-radius: 6px;
+    margin: 0 2px;
+}
+
+html.dark-mode .page-link {
+    background-color: #0f172a;
+    border-color: #1e293b;
+    color: #94a3b8;
+}
+
+html.dark-mode .page-item.active .page-link {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+html.dark-mode .badge-light {
+    background-color: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+}
+
+html.dark-mode .border-bottom,
+html.dark-mode .border-top,
+html.dark-mode .border-right,
+html.dark-mode .border {
+    border-color: #1e293b !important;
+}
+
+html.dark-mode select.form-control option {
+    background-color: #0f172a;
+    color: #f1f5f9;
+}
+
+html.dark-mode .alert-success {
+    background-color: rgba(22, 163, 74, 0.16);
+    border-color: rgba(22, 163, 74, 0.35);
+    color: #86efac;
+}
+
+html.dark-mode .alert-danger {
+    background-color: rgba(220, 38, 38, 0.16);
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #fca5a5;
+}
+
+html.dark-mode .btn-outline-dark {
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+html.dark-mode .btn-outline-dark:hover {
+    background-color: #334155;
+    color: #ffffff;
+}
+
+html.dark-mode .btn-outline-secondary {
+    color: #94a3b8;
+    border-color: #334155;
+}
+
+html.dark-mode .btn-outline-secondary:hover {
+    background-color: #1e293b;
+    color: #f8fafc;
+}
+
 /* ==========================================================================
    Modern Internal Messenger (Split Chat UI)
    ========================================================================== */

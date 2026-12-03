@@ -1,21 +1,37 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block content %}
 {% load crispy_forms_tags %}
+{% block title %}Nueva Guía Técnica | IT Manager{% endblock %}
 
+{% block content %}
 <main role="main">
-  <div class="container-fluid">
-    <ol class="breadcrumb breadcrumb-right-arrow">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-        <li class="breadcrumb-item active" >Create guide</li>
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Espacios de Trabajo</a></li>
+      <li class="breadcrumb-item active">Nueva Guía Técnica</li>
     </ol>
-    <div class="row mt-3 mb-3">
-        <div class="col-md-12 mx-auto">
-            {% if 'edited' in request.GET %}
-          	<p style="color:green;">Guide edited</p>
-            {% endif %}
+
+    {% if 'edited' in request.GET %}
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>Guía actualizada exitosamente.
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-header py-3">
+            <h5 class="mb-0 font-weight-bold text-dark">
+              <i class="fas fa-book-reader text-primary mr-2"></i>Nueva Guía Técnica
+            </h5>
+          </div>
+          <div class="card-body p-4">
             {% crispy form %}
+          </div>
         </div>
+      </div>
     </div>
   </div>
 </main>

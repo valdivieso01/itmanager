@@ -1,15 +1,36 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block content %}
 {% load crispy_forms_tags %}
+{% block title %}Agregar Puesto de Trabajo (PC) | IT Manager{% endblock %}
+
+{% block content %}
 <main role="main">
-  <div class="container">
-    <div class="row mt-3 mb-3">
-      <div class="col-md-9 mx-auto">
-        {% if 'edited' in request.GET %}
-          <p style="color:green;">Survey edited</p>
-        {% endif %}
-        {% crispy form %}
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Espacios de Trabajo</a></li>
+      <li class="breadcrumb-item active">Agregar Puesto de Trabajo (PC)</li>
+    </ol>
+
+    {% if 'edited' in request.GET %}
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>Puesto de trabajo actualizado exitosamente.
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+          <div class="card-header py-3">
+            <h5 class="mb-0 font-weight-bold text-dark">
+              <i class="fas fa-desktop text-primary mr-2"></i>Agregar Puesto de Trabajo (PC)
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            {% crispy form %}
+          </div>
+        </div>
       </div>
     </div>
   </div>

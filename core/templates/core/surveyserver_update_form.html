@@ -1,25 +1,38 @@
 {% extends 'core/base.html' %}
 {% load static %}
 {% load crispy_forms_tags %}
+{% block title %}Editar Servidor | IT Manager{% endblock %}
+
 {% block content %}
 <main role="main">
-  <div class="container">
-      <ol class="breadcrumb breadcrumb-right-arrow ">
-          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Groups</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'group_detail' surveyserver.survey.set.group.name|slugify %}">Sets</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'set_detail' surveyserver.survey.set.group.name|slugify surveyserver.survey.set.name|slugify %}">{{surveyserver.survey.set.name}}</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'survey_detail' surveyserver.survey.set.group.name|slugify surveyserver.survey.set.name|slugify surveyserver.survey.name|slugify %}">{{surveyserver.survey.name}}</a></li>
-          <li class="breadcrumb-item active">Edit Server</li>
-      </ol>
-      <div class="row mt-3">
-        <div class="col-md-12 mx-auto">
-        {% if 'edited' in request.GET %}
-          <p style="color:green;">Survey server edited</p>
-        {% endif %}
-        {% crispy form %}
+  <div class="container-fluid px-lg-4">
+    <ol class="breadcrumb shadow-sm mb-4">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home mr-1"></i>Inicio</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'group_list' %}">Espacios de Trabajo</a></li>
+      <li class="breadcrumb-item active">Editar Servidor</li>
+    </ol>
+
+    {% if 'edited' in request.GET %}
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>Servidor actualizado exitosamente.
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+      </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-header py-3">
+            <h5 class="mb-0 font-weight-bold text-dark">
+              <i class="fas fa-server text-primary mr-2"></i>Editar Servidor
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            {% crispy form %}
+          </div>
         </div>
       </div>
+    </div>
   </div>
 </main>
 {% endblock %}

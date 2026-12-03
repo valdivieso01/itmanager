@@ -22,9 +22,13 @@
       <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
           <div class="form-row">
-              <div class="form-group col-md-12 mb-2">
+              <div class="form-group col-md-8 mb-2">
                   <label class="font-weight-bold small text-muted">Nombre Identificador</label>
                   {{ form.name|as_crispy_field }}
+              </div>
+              <div class="form-group col-md-4 mb-2">
+                  <label class="font-weight-bold small text-muted">Categoría</label>
+                  {{ form.category|as_crispy_field }}
               </div>
               <div class="form-group col-md-6 mb-2">
                   <label for="id_username" class="font-weight-bold small text-muted">Usuario / Username</label>
